@@ -70,6 +70,24 @@
     </div>
   </div>
 
+  <!-- Default Code Export Modal (For embedding saved dishes into index.html) -->
+  <div id="default-code-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-xl border border-[#e2e8f0] space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Embed Saved Dishes into index.html</h3>
+          <p class="text-xs text-slate-500 mt-1">Copy this snippet and replace <code class="bg-slate-100 px-1.5 py-0.5 rounded">DEFAULT_DISHES</code> &amp; <code class="bg-slate-100 px-1.5 py-0.5 rounded">RAW_RECIPE_TUPLES</code> in <code class="bg-slate-100 px-1.5 py-0.5 rounded">index.html</code> on GitHub.</p>
+        </div>
+        <button type="button" onclick="closeDefaultCodeModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 cursor-pointer">×</button>
+      </div>
+      <textarea id="default-code-textarea" readonly rows="10" class="w-full rounded-xl border border-[#e2e8f0] bg-slate-950 text-emerald-300 font-mono text-xs p-3 focus:outline-hidden"></textarea>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button type="button" onclick="closeDefaultCodeModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Close</button>
+        <button type="button" onclick="copyDefaultCodeSnippet()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-[#0f5132] hover:bg-emerald-900 transition cursor-pointer">Copy Code Snippet</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Top Navigation Header -->
   <header class="bg-[#0f5132] text-white shadow-md sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -420,12 +438,17 @@
 
           <!-- Manage Saved Dishes (Edit / Delete) -->
           <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden">
-            <div class="p-5 border-b border-[#e2e8f0] flex items-center justify-between gap-2">
+            <div class="p-5 border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <h2 class="text-base font-bold text-slate-900">Manage Saved Dishes (Edit / Delete)</h2>
                 <p class="text-xs text-slate-500">Edit any dish recipe, batch mode, or ingredients, or delete dishes you no longer need.</p>
               </div>
-              <span id="saved-dishes-count-badge" class="bg-emerald-100 text-[#0f5132] text-xs font-bold px-2.5 py-1 rounded-full">0 Dishes</span>
+              <div class="flex items-center gap-2 self-start sm:self-auto">
+                <button type="button" onclick="openDefaultCodeModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer">
+                  Export for index.html
+                </button>
+                <span id="saved-dishes-count-badge" class="bg-emerald-100 text-[#0f5132] text-xs font-bold px-2.5 py-1 rounded-full">0 Dishes</span>
+              </div>
             </div>
             <div id="saved-dishes-list-container" class="divide-y divide-slate-100">
               <!-- Populated by JS -->
@@ -591,163 +614,1158 @@
       "Half Day", "Maroota", "Redi", "Trali"
     ];
 
-    // Start completely empty with 0 dishes so user adds their own dishes from scratch
-    const DEFAULT_DISHES = [];
-    const RAW_RECIPE_TUPLES = [];
+    // Pre-loaded with all 13 saved dishes & recipes from user's share link
+    const DEFAULT_DISHES = [
+      {
+        "id": "dish_1795803296988",
+        "name": "Aalo Bhujia",
+        "label": "Aalo Bhujia",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 200,
+        "unitLabel": "Patila",
+        "note": "Patila (~200 servings)"
+      },
+      {
+        "id": "dish_1795803555947",
+        "name": "Chai (100 Cup)",
+        "label": "Chai (100 Cup)",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 100,
+        "unitLabel": "Patila",
+        "note": "Patila (~100 servings)"
+      },
+      {
+        "id": "dish_1795807980878",
+        "name": "Chana Daal Palak",
+        "label": "Chana Daal Palak",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 200,
+        "unitLabel": "Patila",
+        "note": "Patila (~200 servings)"
+      },
+      {
+        "id": "dish_1795808608735",
+        "name": "Gosht Aalo",
+        "label": "Gosht Aalo",
+        "mode": "Deg",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 200,
+        "unitLabel": "Deg",
+        "note": "Deg (~200 servings)"
+      },
+      {
+        "id": "dish_1795809511934",
+        "name": "Daal",
+        "label": "Daal",
+        "mode": "Deg",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 500,
+        "unitLabel": "Deg",
+        "note": "Deg (~500 servings)"
+      },
+      {
+        "id": "dish_1795810122643",
+        "name": "Kabli Chana Aalo",
+        "label": "Kabli Chana Aalo",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 200,
+        "unitLabel": "Patila",
+        "note": "Patila (~200 servings)"
+      },
+      {
+        "id": "dish_1795810377662",
+        "name": "Peeli Daal",
+        "label": "Peeli Daal",
+        "mode": "Deg",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 500,
+        "unitLabel": "Deg",
+        "note": "Deg (~500 servings)"
+      },
+      {
+        "id": "dish_1795811046998",
+        "name": "Sabat Mash Rajmash",
+        "label": "Sabat Mash Rajmash",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 200,
+        "unitLabel": "Patila",
+        "note": "Patila (~200 servings)"
+      },
+      {
+        "id": "dish_1795811436848",
+        "name": "Sabat Masoor",
+        "label": "Sabat Masoor",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 200,
+        "unitLabel": "Patila",
+        "note": "Patila (~200 servings)"
+      },
+      {
+        "id": "dish_1795811727880",
+        "name": "Chawal Basmati Pona",
+        "label": "Chawal Basmati Pona",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 80,
+        "unitLabel": "Patila",
+        "note": "Patila (~80 servings)"
+      },
+      {
+        "id": "dish_1795811784143",
+        "name": "Chawal Basmati Sabat",
+        "label": "Chawal Basmati Sabat",
+        "mode": "Patila",
+        "qty": 0,
+        "defaultQty": 1,
+        "batchDenom": 1,
+        "yieldPerUnit": 80,
+        "unitLabel": "Patila",
+        "note": "Patila (~80 servings)"
+      },
+      {
+        "id": "dish_1795811953805",
+        "name": "Roti Tandoori",
+        "label": "Roti Tandoori",
+        "mode": "Custom",
+        "qty": 0,
+        "defaultQty": 900,
+        "batchDenom": 900,
+        "yieldPerUnit": null,
+        "unitLabel": "Roti",
+        "note": "Custom Batch / 900 Roti"
+      },
+      {
+        "id": "dish_1795812121020",
+        "name": "Roti Machine",
+        "label": "Roti Machine",
+        "mode": "Custom",
+        "qty": 0,
+        "defaultQty": 1300,
+        "batchDenom": 1300,
+        "yieldPerUnit": null,
+        "unitLabel": "Roti Machine",
+        "note": "Custom Batch / 1300 Roti Machine"
+      }
+    ];
 
-    // Returns "RAW" | "PISA" | "GARAM_MASALA"
-    function classifyThreeWayKind(itemName) {
+    const RAW_RECIPE_TUPLES = [
+      ["Chini", "Chai (100 Cup)", "Kg", 1, 1, "RAW"],
+      ["Chai Patti", "Chai (100 Cup)", "Kg", 0.1, 1, "RAW"],
+      ["Milk", "Chai (100 Cup)", "L", 7, 1, "RAW"],
+      ["Paani", "Chai (100 Cup)", "L", 7, 1, "RAW"],
+      ["Choti Ilichi", "Chai (100 Cup)", "Kg", 0.003, 1, "RAW"],
+      ["Adrak", "Chai (100 Cup)", "Kg", 0.1, 1, "RAW"],
+      ["Aalo", "Aalo Bhujia", "Kg", 16, 1, "RAW"],
+      ["Surkh Mirch", "Aalo Bhujia", "Kg", 0.075, 1, "PISA"],
+      ["Haldi", "Aalo Bhujia", "Kg", 0.1, 1, "PISA"],
+      ["Oil Refind", "Aalo Bhujia", "L", 2, 1, "RAW"],
+      ["Tamatar", "Aalo Bhujia", "Kg", 2, 1, "RAW"],
+      ["Adrak", "Aalo Bhujia", "Kg", 0.15, 1, "RAW"],
+      ["Lassan", "Aalo Bhujia", "Kg", 0.1, 1, "RAW"],
+      ["Dhaniya Powder", "Aalo Bhujia", "Kg", 0.1, 1, "PISA"],
+      ["Pyaaz", "Aalo Bhujia", "Kg", 2, 1, "RAW"],
+      ["Hara Dhaniya", "Aalo Bhujia", "Kg", 0.25, 1, "RAW"],
+      ["Zira Safed", "Aalo Bhujia", "Kg", 0.05, 1, "RAW"],
+      ["Namak", "Aalo Bhujia", "Kg", 0.2, 1, "PISA"],
+      ["Chana Daal", "Chana Daal Palak", "Kg", 10, 1, "RAW"],
+      ["Palak", "Chana Daal Palak", "Kg", 20, 1, "RAW"],
+      ["Oil Refind", "Chana Daal Palak", "L", 2, 1, "RAW"],
+      ["Pyaaz", "Chana Daal Palak", "Kg", 2, 1, "RAW"],
+      ["Tamatar", "Chana Daal Palak", "Kg", 2, 1, "RAW"],
+      ["Adrak", "Chana Daal Palak", "Kg", 0.2, 1, "RAW"],
+      ["Lassan", "Chana Daal Palak", "Kg", 0.1, 1, "RAW"],
+      ["Namak", "Chana Daal Palak", "Kg", 0.5, 1, "PISA"],
+      ["Haldi", "Chana Daal Palak", "Kg", 0.1, 1, "PISA"],
+      ["Surkh Mirch", "Chana Daal Palak", "Kg", 0.1, 1, "PISA"],
+      ["Zira Safed", "Chana Daal Palak", "Kg", 0.03, 1, "RAW"],
+      ["Kali Mirch Sabat", "Chana Daal Palak", "Kg", 0.001, 1, "RAW"],
+      ["Tez Patta", "Chana Daal Palak", "Kg", 0.005, 1, "RAW"],
+      ["Heeng", "Chana Daal Palak", "Kg", 0.01, 1, "RAW"],
+      ["Long", "Chana Daal Palak", "Kg", 0.015, 1, "RAW"],
+      ["Badi Ilichi", "Chana Daal Palak", "Kg", 0.01, 1, "RAW"],
+      ["Gosht", "Gosht Aalo", "Kg", 16, 1, "RAW"],
+      ["Aalo", "Gosht Aalo", "Kg", 20, 1, "RAW"],
+      ["Oil Refind", "Gosht Aalo", "L", 2.5, 1, "RAW"],
+      ["Surkh Mirch", "Gosht Aalo", "Kg", 0.15, 1, "RAW"],
+      ["Haldi", "Gosht Aalo", "Kg", 0.25, 1, "PISA"],
+      ["Namak", "Gosht Aalo", "Kg", 0.8, 1, "PISA"],
+      ["Dhaniya Powder", "Gosht Aalo", "Kg", 0.5, 1, "PISA"],
+      ["Pyaaz", "Gosht Aalo", "Kg", 5, 1, "RAW"],
+      ["Hara Dhaniya", "Gosht Aalo", "Kg", 0.25, 1, "RAW"],
+      ["Adrak", "Gosht Aalo", "Kg", 0.5, 1, "RAW"],
+      ["Lassan", "Gosht Aalo", "Kg", 0.25, 1, "RAW"],
+      ["Dahi", "Gosht Aalo", "Kg", 3, 1, "RAW"],
+      ["Degi Mirch", "Gosht Aalo", "Kg", 0.05, 1, "PISA"],
+      ["Paani", "Gosht Aalo", "L", 30, 1, "RAW"],
+      ["Zira Kala", "Gosht Aalo", "Kg", 0.022, 1, "GARAM_MASALA"],
+      ["Zira Safed", "Gosht Aalo", "Kg", 0.022, 1, "GARAM_MASALA"],
+      ["Kali Mirch Pisi", "Gosht Aalo", "Kg", 0.015, 1, "GARAM_MASALA"],
+      ["Dal Chini", "Gosht Aalo", "Kg", 0.006, 1, "GARAM_MASALA"],
+      ["Badi Ilichi", "Gosht Aalo", "Kg", 0.006, 1, "GARAM_MASALA"],
+      ["Long", "Gosht Aalo", "Kg", 0.002, 1, "GARAM_MASALA"],
+      ["Jaifal", "Gosht Aalo", "Kg", 0.001, 1, "GARAM_MASALA"],
+      ["Javitri", "Gosht Aalo", "Kg", 0.001, 1, "GARAM_MASALA"],
+      ["Maash Daal Dhuli", "Daal", "Kg", 10, 1, "RAW"],
+      ["Daal Masoor", "Daal", "Kg", 5, 1, "RAW"],
+      ["Chana Daal", "Daal", "Kg", 5, 1, "RAW"],
+      ["Oil Refind", "Daal", "L", 3, 1, "RAW"],
+      ["Pyaaz", "Daal", "Kg", 3, 1, "RAW"],
+      ["Namak", "Daal", "Kg", 1, 1, "PISA"],
+      ["Surkh Mirch", "Daal", "Kg", 0.25, 1, "PISA"],
+      ["Haldi", "Daal", "Kg", 0.3, 1, "PISA"],
+      ["Adrak", "Daal", "Kg", 0.5, 1, "RAW"],
+      ["Hara Dhaniya", "Daal", "Kg", 0.25, 1, "RAW"],
+      ["Paani", "Daal", "L", 80, 1, "RAW"],
+      ["Zira Safed", "Daal", "Kg", 0.15, 1, "GARAM_MASALA"],
+      ["Kali Mirch Pisi", "Daal", "Kg", 0.15, 1, "GARAM_MASALA"],
+      ["Badi Ilichi", "Daal", "Kg", 0.05, 1, "GARAM_MASALA"],
+      ["Kabli Chana", "Kabli Chana Aalo", "Kg", 11, 1, "RAW"],
+      ["Aalo", "Kabli Chana Aalo", "Kg", 8, 1, "RAW"],
+      ["Oil Refind", "Kabli Chana Aalo", "L", 4, 1, "RAW"],
+      ["Dhaniya Powder", "Kabli Chana Aalo", "Kg", 0.1, 1, "PISA"],
+      ["Pyaaz", "Kabli Chana Aalo", "Kg", 4, 1, "RAW"],
+      ["Tamatar", "Kabli Chana Aalo", "Kg", 3, 1, "RAW"],
+      ["Adrak", "Kabli Chana Aalo", "Kg", 0.2, 1, "RAW"],
+      ["Lassan", "Kabli Chana Aalo", "Kg", 0.2, 1, "RAW"],
+      ["Namak", "Kabli Chana Aalo", "Kg", 0.2, 1, "PISA"],
+      ["Haldi", "Kabli Chana Aalo", "Kg", 0.1, 1, "PISA"],
+      ["Tez Patta", "Kabli Chana Aalo", "Kg", 0.005, 1, "RAW"],
+      ["Amchur Powder", "Kabli Chana Aalo", "Kg", 0.05, 1, "RAW"],
+      ["Surkh Mirch", "Kabli Chana Aalo", "Kg", 0.075, 1, "PISA"],
+      ["Zira Safed", "Kabli Chana Aalo", "Kg", 0.04, 1, "GARAM_MASALA"],
+      ["Kali Mirch Pisi", "Kabli Chana Aalo", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Long", "Kabli Chana Aalo", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Badi Ilichi", "Kabli Chana Aalo", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Hari Mirch", "Kabli Chana Aalo", "Kg", 0.1, 1, "RAW"],
+      ["Nariyal Burada", "Kabli Chana Aalo", "Kg", 0.2, 1, "RAW"],
+      ["Kasuri Methi", "Kabli Chana Aalo", "Kg", 0.01, 1, "RAW"],
+      ["Daal Masoor", "Peeli Daal", "Kg", 20, 1, "RAW"],
+      ["Oil Refind", "Peeli Daal", "L", 3, 1, "RAW"],
+      ["Pyaaz", "Peeli Daal", "Kg", 3, 1, "RAW"],
+      ["Namak", "Peeli Daal", "Kg", 1, 1, "PISA"],
+      ["Surkh Mirch", "Peeli Daal", "Kg", 0.25, 1, "PISA"],
+      ["Haldi", "Peeli Daal", "Kg", 0.3, 1, "PISA"],
+      ["Zira Safed", "Peeli Daal", "Kg", 0.15, 1, "GARAM_MASALA"],
+      ["Kali Mirch Pisi", "Peeli Daal", "Kg", 0.15, 1, "GARAM_MASALA"],
+      ["Badi Ilichi", "Peeli Daal", "Kg", 0.05, 1, "GARAM_MASALA"],
+      ["Hara Dhaniya", "Peeli Daal", "Kg", 0.25, 1, "RAW"],
+      ["Adrak", "Peeli Daal", "Kg", 0.5, 1, "RAW"],
+      ["Sabat Mash", "Sabat Mash Rajmash", "Kg", 11, 1, "RAW"],
+      ["Rajma", "Sabat Mash Rajmash", "Kg", 3, 1, "RAW"],
+      ["Daal Masoor", "Sabat Mash Rajmash", "Kg", 2, 1, "RAW"],
+      ["Oil Refind", "Sabat Mash Rajmash", "L", 3, 1, "RAW"],
+      ["Sonf", "Sabat Mash Rajmash", "Kg", 0.1, 1, "RAW"],
+      ["Sabat Dhaniya", "Sabat Mash Rajmash", "Kg", 0.1, 1, "RAW"],
+      ["Cream", "Sabat Mash Rajmash", "L", 2, 1, "RAW"],
+      ["Pyaaz", "Sabat Mash Rajmash", "Kg", 2, 1, "RAW"],
+      ["Adrak", "Sabat Mash Rajmash", "Kg", 0.2, 1, "RAW"],
+      ["Lassan", "Sabat Mash Rajmash", "Kg", 0.2, 1, "RAW"],
+      ["Namak", "Sabat Mash Rajmash", "Kg", 0.3, 1, "PISA"],
+      ["Tez Patta", "Sabat Mash Rajmash", "Kg", 0.005, 1, "RAW"],
+      ["Hara Dhaniya", "Sabat Mash Rajmash", "Kg", 0.2, 1, "RAW"],
+      ["Surkh Mirch", "Sabat Mash Rajmash", "Kg", 0.1, 1, "PISA"],
+      ["Haldi", "Sabat Mash Rajmash", "Kg", 0.2, 1, "PISA"],
+      ["Zira Safed", "Sabat Mash Rajmash", "Kg", 0.04, 1, "GARAM_MASALA"],
+      ["Kali Mirch Pisi", "Sabat Mash Rajmash", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Long", "Sabat Mash Rajmash", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Badi Ilichi", "Sabat Mash Rajmash", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Sabat Masoor", "Sabat Masoor", "Kg", 10, 1, "RAW"],
+      ["Daal Masoor", "Sabat Masoor", "Kg", 2, 1, "RAW"],
+      ["Oil Refind", "Sabat Masoor", "L", 2, 1, "RAW"],
+      ["Pyaaz", "Sabat Masoor", "Kg", 2, 1, "RAW"],
+      ["Tamatar", "Sabat Masoor", "Kg", 2, 1, "RAW"],
+      ["Surkh Mirch", "Sabat Masoor", "Kg", 0.075, 1, "PISA"],
+      ["Haldi", "Sabat Masoor", "Kg", 0.2, 1, "PISA"],
+      ["Zira Safed", "Sabat Masoor", "Kg", 0.04, 1, "GARAM_MASALA"],
+      ["Badi Ilichi", "Sabat Masoor", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Long", "Sabat Masoor", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Kali Mirch Pisi", "Sabat Masoor", "Kg", 0.01, 1, "GARAM_MASALA"],
+      ["Lassan", "Sabat Masoor", "Kg", 0.1, 1, "RAW"],
+      ["Adrak", "Sabat Masoor", "Kg", 0.2, 1, "RAW"],
+      ["Namak", "Sabat Masoor", "Kg", 0.5, 1, "PISA"],
+      ["Imli", "Sabat Masoor", "Kg", 0.2, 1, "RAW"],
+      ["Hara Dhaniya", "Sabat Masoor", "Kg", 0.25, 1, "RAW"],
+      ["Chawal Basmati Pona", "Chawal Basmati Pona", "Kg", 16, 1, "RAW"],
+      ["Tata Namak", "Chawal Basmati Pona", "Kg", 0.05, 1, "RAW"],
+      ["Ghee", "Chawal Basmati Pona", "Kg", 0.2, 1, "RAW"],
+      ["Chawal Basmati Sabut", "Chawal Basmati Sabat", "Kg", 16, 1, "RAW"],
+      ["Tata Namak", "Chawal Basmati Sabat", "Kg", 0.05, 1, "RAW"],
+      ["Ghee", "Chawal Basmati Sabat", "Kg", 0.2, 1, "RAW"],
+      ["Aata", "Roti Tandoori", "Kg", 54, 900, "RAW"],
+      ["Maida", "Roti Tandoori", "Kg", 36, 900, "RAW"],
+      ["Tata Namak", "Roti Tandoori", "Kg", 0.8, 900, "RAW"],
+      ["Baking Powder", "Roti Tandoori", "Kg", 0.5, 900, "RAW"],
+      ["Meetha Soda", "Roti Tandoori", "Kg", 0.2, 900, "RAW"],
+      ["Aata", "Roti Machine", "Kg", 70, 1300, "RAW"],
+      ["Tata Namak", "Roti Machine", "Kg", 0.7, 1300, "RAW"]
+    ];
+
+    const STORAGE_KEY = "langar_estimator_clean_v4_state";
+    let appState = {
+      dishes: [],
+      recipes: [],
+      masterItems: [],
+      masterUnits: [],
+      itemKindMap: {}
+    };
+
+    function inferDefaultKind(itemName) {
       if (DEFAULT_GARAM_MASALA_ITEMS.has(itemName)) return "GARAM_MASALA";
       if (DEFAULT_PISA_ITEMS.has(itemName)) return "PISA";
       return "RAW";
     }
 
-    function normalizeKind(kind, itemName) {
-      if (kind === "RAW" || kind === "PISA" || kind === "GARAM_MASALA") return kind;
-      if (kind === "PISI") return classifyThreeWayKind(itemName) === "GARAM_MASALA" ? "GARAM_MASALA" : "PISA";
-      return classifyThreeWayKind(itemName);
-    }
-
-    function buildDefaultRecipes() {
-      return RAW_RECIPE_TUPLES.map(([item, food, unit, qty, batchDenom], idx) => ({
+    function buildDefaultState() {
+      const dishes = JSON.parse(JSON.stringify(DEFAULT_DISHES));
+      const recipes = RAW_RECIPE_TUPLES.map((t, idx) => ({
         id: idx + 1,
-        item,
-        food,
-        unit,
-        qty,
-        batchDenom,
-        kind: classifyThreeWayKind(item)
+        item: t[0],
+        food: t[1],
+        unit: t[2],
+        qty: Number(t[3]),
+        batchDenom: Number(t[4]) || 1,
+        kind: t[5] || inferDefaultKind(t[0])
       }));
-    }
-
-    // =========================================================================
-    // 2. STATE & URL QUERY / HASH SHARING
-    // =========================================================================
-    const STORAGE_KEY = "langar_estimator_clean_v4_state";
-
-    let appState = {
-      dishes: [],
-      recipes: [],
-      masterItems: [...DEFAULT_MASTER_ITEMS],
-      masterUnits: [...DEFAULT_MASTER_UNITS]
-    };
-
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed.dishes)) appState.dishes = parsed.dishes;
-          if (Array.isArray(parsed.recipes)) {
-            appState.recipes = parsed.recipes.map(r => ({
-              ...r,
-              kind: normalizeKind(r.kind, r.item)
-            }));
-          }
-          if (Array.isArray(parsed.masterItems) && parsed.masterItems.length > 0) appState.masterItems = parsed.masterItems;
-          if (Array.isArray(parsed.masterUnits) && parsed.masterUnits.length > 0) appState.masterUnits = parsed.masterUnits;
-        }
-      } catch (e) {
-        console.warn("Storage read error:", e);
-      }
-
-      // Check URL query parameter (?est=...) or hash (#est=...) for shared links
-      try {
-        const params = new URLSearchParams(window.location.search);
-        let encoded = params.get("est");
-        if (!encoded && window.location.hash) {
-          const hashStr = window.location.hash.replace(/^#/, "");
-          if (hashStr.startsWith("est=")) {
-            encoded = hashStr.slice(4);
-          } else {
-            const hashParams = new URLSearchParams(hashStr);
-            encoded = hashParams.get("est");
-          }
-        }
-        if (encoded) {
-          const jsonStr = decodeURIComponent(escape(atob(encoded)));
-          const payload = JSON.parse(jsonStr);
-
-          if (Array.isArray(payload.customDishes)) {
-            payload.customDishes.forEach(cd => {
-              const existingIdx = appState.dishes.findIndex(d => d.name.toLowerCase() === cd.name.toLowerCase());
-              if (existingIdx === -1) {
-                appState.dishes.push(cd);
-              } else {
-                appState.dishes[existingIdx] = { ...appState.dishes[existingIdx], ...cd };
-              }
-            });
-          }
-          if (Array.isArray(payload.customRecipes)) {
-            const sharedDishNames = new Set((payload.customDishes || []).map(d => d.name.toLowerCase()));
-            if (sharedDishNames.size > 0) {
-              appState.recipes = appState.recipes.filter(r => !sharedDishNames.has(r.food.toLowerCase()));
-            }
-            payload.customRecipes.forEach(cr => {
-              appState.recipes.push({
-                ...cr,
-                kind: normalizeKind(cr.kind, cr.item),
-                id: Date.now() + Math.random()
-              });
-            });
-          }
-          if (payload.q && typeof payload.q === "object") {
-            appState.dishes.forEach(d => {
-              if (payload.q[d.name] !== undefined) {
-                d.qty = Math.max(0, parseFloat(payload.q[d.name]) || 0);
-              }
-            });
-          }
-          saveState();
-          showToast("Shared estimate loaded from link!", "success");
-        }
-      } catch (e) {
-        console.warn("Could not parse shared query parameter:", e);
-      }
+      const itemKindMap = {};
+      DEFAULT_MASTER_ITEMS.forEach(it => {
+        itemKindMap[it] = inferDefaultKind(it);
+      });
+      recipes.forEach(r => {
+        if (!itemKindMap[r.item]) itemKindMap[r.item] = r.kind;
+      });
+      const masterItems = Array.from(new Set([...DEFAULT_MASTER_ITEMS, ...recipes.map(r => r.item)])).sort();
+      const masterUnits = [...DEFAULT_MASTER_UNITS];
+      return { dishes, recipes, masterItems, masterUnits, itemKindMap };
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
-        console.warn("Storage save error:", e);
+        console.warn("Could not save to localStorage:", e);
       }
-      updatePrintHeader();
     }
 
-    // =========================================================================
-    // 3. CALCULATION HELPERS
-    // =========================================================================
-    function getDishMultiplier(dish) {
-      const q = Number(dish.qty) || 0;
-      if (q <= 0) return 0;
-      const denom = Number(dish.batchDenom) || 1;
-      return q / denom;
-    }
-
-    function formatQuantity(val, unit) {
-      const rounded = Math.round(val * 1000) / 1000;
-      if (rounded === 0) return `0 ${unit}`;
-      if ((unit === "Kg" || unit === "L") && rounded < 1) {
-        const subUnit = unit === "Kg" ? "g" : "ml";
-        const subVal = Math.round(rounded * 1000);
-        return `${rounded} ${unit} <span class="text-xs font-normal text-slate-500">(${subVal} ${subUnit})</span>`;
+    function loadState() {
+      const base = buildDefaultState();
+      try {
+        const savedRaw = localStorage.getItem(STORAGE_KEY);
+        if (savedRaw) {
+          const parsed = JSON.parse(savedRaw);
+          if (parsed && Array.isArray(parsed.dishes) && parsed.dishes.length > 0) {
+            appState = {
+              dishes: parsed.dishes,
+              recipes: Array.isArray(parsed.recipes) ? parsed.recipes : base.recipes,
+              masterItems: Array.isArray(parsed.masterItems) ? parsed.masterItems : base.masterItems,
+              masterUnits: Array.isArray(parsed.masterUnits) ? parsed.masterUnits : base.masterUnits,
+              itemKindMap: parsed.itemKindMap || base.itemKindMap
+            };
+          } else {
+            appState = base;
+          }
+        } else {
+          appState = base;
+        }
+      } catch (e) {
+        appState = base;
       }
-      return `${rounded} ${unit}`;
-    }
 
-    function formatPlainQuantity(val, unit) {
-      const rounded = Math.round(val * 1000) / 1000;
-      if ((unit === "Kg" || unit === "L") && rounded > 0 && rounded < 1) {
-        const subUnit = unit === "Kg" ? "g" : "ml";
-        return `${rounded} ${unit} (${Math.round(rounded * 1000)} ${subUnit})`;
+      // Check URL ?est= parameter
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const estParam = params.get("est");
+        if (estParam) {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(estParam))));
+          if (decoded && Array.isArray(decoded.customDishes) && decoded.customDishes.length > 0) {
+            appState.dishes = decoded.customDishes;
+          }
+          if (decoded && Array.isArray(decoded.customRecipes) && decoded.customRecipes.length > 0) {
+            appState.recipes = decoded.customRecipes;
+          }
+          if (decoded && decoded.q) {
+            appState.dishes.forEach(d => {
+              if (Object.prototype.hasOwnProperty.call(decoded.q, d.name)) {
+                d.qty = Number(decoded.q[d.name]) || 0;
+              }
+            });
+          }
+          saveState();
+        }
+      } catch (e) {
+        console.warn("Could not parse ?est= link:", e);
       }
-      return `${rounded} ${unit}`;
+    }
+
+    function formatQty(val) {
+      const num = Number(val) || 0;
+      if (num === 0) return "0";
+      return String(Math.round(num * 1000) / 1000);
+    }
+
+    function getKindBadge(kind) {
+      if (kind === "GARAM_MASALA") {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-900">GARAM MASALA</span>`;
+      }
+      if (kind === "PISA") {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-[#0f5132]">PISA</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-600">RAW</span>`;
+    }
+
+    function updateDishQty(dishId, newQty) {
+      const dish = appState.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      dish.qty = Math.max(0, Number(newQty) || 0);
+      saveState();
+      renderAll();
+    }
+
+    function stepDishQty(dishId, delta) {
+      const dish = appState.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      const step = dish.mode === "Custom" ? (Number(dish.batchDenom) || 100) : 1;
+      dish.qty = Math.max(0, (Number(dish.qty) || 0) + delta * step);
+      saveState();
+      renderAll();
+    }
+
+    function resetAllToZero() {
+      appState.dishes.forEach(d => { d.qty = 0; });
+      saveState();
+      renderAll();
+      showToast("All dish quantities reset to 0.", "info");
+    }
+
+    function shareEstimateLink() {
+      const qMap = {};
+      appState.dishes.forEach(d => { qMap[d.name] = Number(d.qty) || 0; });
+      const payload = {
+        q: qMap,
+        customDishes: appState.dishes,
+        customRecipes: appState.recipes
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const baseUrl = window.location.origin + window.location.pathname;
+      const fullUrl = `${baseUrl}?est=${encoded}`;
+      copyTextToClipboard(fullUrl, "Share Link copied! Send it on WhatsApp.");
+    }
+
+    function renderDishCards() {
+      const grid = document.getElementById("dish-cards-grid");
+      let activeCount = 0;
+      let totalServings = 0;
+
+      grid.innerHTML = appState.dishes.map(dish => {
+        const qty = Number(dish.qty) || 0;
+        const isActive = qty > 0;
+        if (isActive) {
+          activeCount++;
+          if (dish.yieldPerUnit) {
+            const batches = qty / (Number(dish.batchDenom) || 1);
+            totalServings += Math.round(batches * Number(dish.yieldPerUnit));
+          }
+        }
+        const badgeLabel = dish.mode === "Custom"
+          ? `Custom / ${dish.batchDenom} ${dish.unitLabel || "Batch"}`
+          : `${dish.mode}${dish.yieldPerUnit ? ` • ~${dish.yieldPerUnit} srv` : ""}`;
+
+        return `
+          <div class="rounded-2xl p-3.5 border transition ${isActive ? "bg-emerald-50/60 border-[#0f5132] shadow-xs" : "bg-white border-[#e2e8f0]"}">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(dish.label || dish.name)}</h3>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${isActive ? "bg-[#0f5132] text-white" : "bg-slate-100 text-slate-600"}">
+                ${escapeHtml(dish.mode)}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-3">${escapeHtml(badgeLabel)}</p>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="stepDishQty('${dish.id}', -1)" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700 flex items-center justify-center cursor-pointer">−</button>
+              <input type="number" min="0" step="any" value="${qty}" onchange="updateDishQty('${dish.id}', this.value)" class="w-full text-center font-bold text-sm rounded-xl border border-[#e2e8f0] bg-white py-1.5 focus:border-[#0f5132] focus:outline-hidden" />
+              <button type="button" onclick="stepDishQty('${dish.id}', 1)" class="w-8 h-8 rounded-xl bg-[#0f5132] hover:bg-emerald-900 font-bold text-white flex items-center justify-center cursor-pointer">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("active-dish-count").textContent = activeCount;
+      document.getElementById("total-est-servings").textContent = totalServings.toLocaleString();
+    }
+
+    function renderRecipeTable() {
+      const tbody = document.getElementById("recipe-table-body");
+      const search = (document.getElementById("filter-search").value || "").trim().toLowerCase();
+      const dishFilter = document.getElementById("filter-dish").value;
+      const kindFilter = document.getElementById("filter-kind").value;
+
+      const dishMap = {};
+      appState.dishes.forEach(d => { dishMap[d.name] = d; });
+
+      const rows = appState.recipes.filter(r => {
+        const d = dishMap[r.food];
+        if (!d) return false;
+        const dishQty = Number(d.qty) || 0;
+        if (dishFilter === "ALL") {
+          if (dishQty <= 0) return false;
+        } else if (r.food !== dishFilter) {
+          return false;
+        }
+        if (kindFilter !== "ALL" && r.kind !== kindFilter) return false;
+        if (search && !r.item.toLowerCase().includes(search) && !r.food.toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs sm:text-sm">No active recipe items to show. Increase a dish quantity above or change filters.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const d = dishMap[r.food];
+        const mult = (Number(d.qty) || 0) / (Number(r.batchDenom) || Number(d.batchDenom) || 1);
+        const totalReq = (Number(r.qty) || 0) * mult;
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-4 font-semibold text-slate-900 flex items-center gap-2">
+              <span>${escapeHtml(r.item)}</span>
+              ${getKindBadge(r.kind)}
+            </td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(r.food)}</td>
+            <td class="py-2.5 px-4 text-slate-600 font-medium">${escapeHtml(r.unit)}</td>
+            <td class="py-2.5 px-4 text-right text-slate-500">${formatQty(r.qty)}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132] bg-emerald-50/40">${formatQty(totalReq)} ${escapeHtml(r.unit)}</td>
+            <td class="py-2.5 px-3 text-center no-print">
+              <button type="button" onclick="deleteRecipeRow(${r.id})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold px-2 py-1 rounded-lg hover:bg-rose-50 cursor-pointer">Remove</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function deleteRecipeRow(recipeId) {
+      openConfirm("Remove Ingredient", "Remove this ingredient line from the dish recipe?", () => {
+        appState.recipes = appState.recipes.filter(r => r.id !== recipeId);
+        saveState();
+        renderAll();
+        showToast("Ingredient removed.", "info");
+      });
+    }
+
+    function getConsolidatedGroups() {
+      const dishMap = {};
+      appState.dishes.forEach(d => { dishMap[d.name] = d; });
+
+      const pisiMap = new Map();
+      const rawMap = new Map();
+
+      appState.recipes.forEach(r => {
+        const d = dishMap[r.food];
+        if (!d) return;
+        const dishQty = Number(d.qty) || 0;
+        if (dishQty <= 0) return;
+
+        const mult = dishQty / (Number(r.batchDenom) || Number(d.batchDenom) || 1);
+        const reqQty = (Number(r.qty) || 0) * mult;
+        const isPisi = r.kind === "PISA" || r.kind === "GARAM_MASALA";
+        const targetMap = isPisi ? pisiMap : rawMap;
+        const key = `${r.item.toLowerCase()}__${r.unit.toLowerCase()}`;
+
+        if (!targetMap.has(key)) {
+          targetMap.set(key, {
+            item: r.item,
+            unit: r.unit,
+            totalQty: 0,
+            dishes: new Set()
+          });
+        }
+        const entry = targetMap.get(key);
+        entry.totalQty += reqQty;
+        entry.dishes.add(r.food);
+      });
+
+      const pisiList = Array.from(pisiMap.values()).sort((a, b) => a.item.localeCompare(b.item));
+      const rawList = Array.from(rawMap.values()).sort((a, b) => a.item.localeCompare(b.item));
+      return { pisiList, rawList };
+    }
+
+    function renderSummaryTab() {
+      const { pisiList, rawList } = getConsolidatedGroups();
+      const filter = document.getElementById("summary-kind-filter").value;
+
+      document.getElementById("pisi-summary-card").classList.toggle("hidden", filter === "RAW");
+      document.getElementById("raw-summary-card").classList.toggle("hidden", filter === "PISI");
+
+      document.getElementById("pisi-items-count").textContent = `${pisiList.length} Items`;
+      document.getElementById("raw-items-count").textContent = `${rawList.length} Items`;
+
+      const pisiTbody = document.getElementById("pisi-summary-tbody");
+      pisiTbody.innerHTML = pisiList.length === 0
+        ? `<tr><td colspan="4" class="py-6 text-center text-slate-400 text-xs">No active Pisi Hui items.</td></tr>`
+        : pisiList.map((row, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 text-slate-400 text-xs">${i + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(row.item)}</td>
+            <td class="py-2.5 px-4 text-xs text-slate-500">${escapeHtml([...row.dishes].join(", "))}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132]">${formatQty(row.totalQty)} ${escapeHtml(row.unit)}</td>
+          </tr>
+        `).join("");
+
+      const rawTbody = document.getElementById("raw-summary-tbody");
+      rawTbody.innerHTML = rawList.length === 0
+        ? `<tr><td colspan="4" class="py-6 text-center text-slate-400 text-xs">No active Raw items.</td></tr>`
+        : rawList.map((row, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 text-slate-400 text-xs">${i + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(row.item)}</td>
+            <td class="py-2.5 px-4 text-xs text-slate-500">${escapeHtml([...row.dishes].join(", "))}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-slate-900">${formatQty(row.totalQty)} ${escapeHtml(row.unit)}</td>
+          </tr>
+        `).join("");
+    }
+
+    function copyWhatsAppSummary() {
+      const { pisiList, rawList } = getConsolidatedGroups();
+      const activeDishes = appState.dishes.filter(d => (Number(d.qty) || 0) > 0);
+      if (activeDishes.length === 0) {
+        showToast("Please enter quantity for at least 1 dish first.", "error");
+        return;
+      }
+
+      const lines = [
+        `*LANGAR FOOD ESTIMATE*`,
+        `Dishes: ${activeDishes.map(d => `${d.name} (${d.qty})`).join(", ")}`,
+        ``
+      ];
+      if (pisiList.length > 0) {
+        lines.push(`*PISI HUI / PISWANE WALI CHEEZEIN:*`);
+        pisiList.forEach((p, idx) => lines.push(`${idx + 1}. ${p.item}: *${formatQty(p.totalQty)} ${p.unit}*`));
+        lines.push(``);
+      }
+      if (rawList.length > 0) {
+        lines.push(`*BAAKI SAAMAN / RAW ITEMS:*`);
+        rawList.forEach((r, idx) => lines.push(`${idx + 1}. ${r.item}: *${formatQty(r.totalQty)} ${r.unit}*`));
+      }
+      copyTextToClipboard(lines.join("\n"), "WhatsApp estimate copied!");
+    }
+
+    function renderMasalaTab() {
+      const activeDishes = appState.dishes.filter(d => (Number(d.qty) || 0) > 0);
+      document.getElementById("masala-active-dishes-badge").textContent = `${activeDishes.length} Dishes`;
+
+      const container = document.getElementById("dish-wise-masala-tables");
+      const pisaConsolidatedMap = new Map();
+
+      if (activeDishes.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 border border-[#e2e8f0] text-center text-slate-400 text-xs sm:text-sm">No active dishes selected on Estimate Calculator tab.</div>`;
+      } else {
+        container.innerHTML = activeDishes.map(dish => {
+          const mult = (Number(dish.qty) || 0) / (Number(dish.batchDenom) || 1);
+          const dishRows = appState.recipes.filter(r => r.food === dish.name);
+          const gmRows = dishRows.filter(r => r.kind === "GARAM_MASALA");
+          const pisaRows = dishRows.filter(r => r.kind === "PISA");
+
+          pisaRows.forEach(p => {
+            const key = `${p.item.toLowerCase()}__${p.unit.toLowerCase()}`;
+            if (!pisaConsolidatedMap.has(key)) {
+              pisaConsolidatedMap.set(key, { item: p.item, unit: p.unit, totalQty: 0, dishes: new Set() });
+            }
+            const entry = pisaConsolidatedMap.get(key);
+            entry.totalQty += (Number(p.qty) || 0) * mult;
+            entry.dishes.add(dish.name);
+          });
+
+          const gmHtml = gmRows.length === 0
+            ? `<p class="text-xs text-slate-400 italic py-2">No Garam Masala ingredients for this dish.</p>`
+            : `<table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-amber-50 text-amber-950 font-bold uppercase text-[11px] border-b border-amber-200">
+                    <th class="py-2 px-3">Garam Masala Item</th>
+                    <th class="py-2 px-3 text-right">Per Batch</th>
+                    <th class="py-2 px-3 text-right">Total Required</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${gmRows.map(g => `
+                    <tr>
+                      <td class="py-2 px-3 font-semibold text-slate-800">${escapeHtml(g.item)}</td>
+                      <td class="py-2 px-3 text-right text-slate-500">${formatQty(g.qty)} ${escapeHtml(g.unit)}</td>
+                      <td class="py-2 px-3 text-right font-bold text-amber-900">${formatQty((Number(g.qty) || 0) * mult)} ${escapeHtml(g.unit)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>`;
+
+          const pisaCompanionHtml = pisaRows.length === 0
+            ? ""
+            : `<div class="border-t border-slate-200 bg-emerald-50/40 px-3 py-2.5">
+                <span class="block text-[11px] font-bold uppercase text-[#0f5132] mb-1">Pisa Hua Saaman for ${escapeHtml(dish.name)}:</span>
+                <div class="flex flex-wrap gap-1.5">
+                  ${pisaRows.map(p => `
+                    <span class="inline-flex items-center gap-1 bg-white border border-emerald-200 text-slate-800 text-xs px-2.5 py-1 rounded-lg font-medium">
+                      ${escapeHtml(p.item)}: <strong class="text-[#0f5132]">${formatQty((Number(p.qty) || 0) * mult)} ${escapeHtml(p.unit)}</strong>
+                    </span>
+                  `).join("")}
+                </div>
+              </div>`;
+
+          return `
+            <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden">
+              <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+                <h4 class="font-bold text-sm">${escapeHtml(dish.name)}</h4>
+                <span class="text-xs font-semibold bg-amber-400 text-slate-950 px-2.5 py-0.5 rounded-full">
+                  Qty: ${dish.qty} ${escapeHtml(dish.unitLabel || dish.mode)}
+                </span>
+              </div>
+              <div class="p-3">${gmHtml}</div>
+              ${pisaCompanionHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      const pisaList = Array.from(pisaConsolidatedMap.values()).sort((a, b) => a.item.localeCompare(b.item));
+      document.getElementById("pisa-blender-count-badge").textContent = `${pisaList.length} Items`;
+      const pisaTbody = document.getElementById("pisa-blender-consolidated-tbody");
+      pisaTbody.innerHTML = pisaList.length === 0
+        ? `<tr><td colspan="3" class="py-6 text-center text-slate-400 text-xs">No active Pisa Hua items.</td></tr>`
+        : pisaList.map(p => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(p.item)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml([...p.dishes].join(", "))}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132] bg-emerald-50/40">${formatQty(p.totalQty)} ${escapeHtml(p.unit)}</td>
+          </tr>
+        `).join("");
     }
 
     // =========================================================================
-    // 4. RENDERING FUNCTIONS
+    // 5. TAB 4: ADD / EDIT / DELETE DISHES & MASTER LISTS
     // =========================================================================
+    function applyBatchModePreset() {
+      const mode = document.getElementById("new-dish-mode").value;
+      const customBox = document.getElementById("new-dish-custom-box");
+      customBox.classList.toggle("hidden", mode !== "Custom");
+    }
+
+    function addNewIngredientRow(prefill = null) {
+      const container = document.getElementById("new-dish-ingredients-container");
+      const row = document.createElement("div");
+      row.className = "ing-builder-row grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-[#e2e8f0]";
+      const unitOptions = appState.masterUnits.map(u =>
+        `<option value="${escapeHtml(u)}" ${prefill && prefill.unit === u ? "selected" : ""}>${escapeHtml(u)}</option>`
+      ).join("");
+
+      row.innerHTML = `
+        <div class="col-span-12 sm:col-span-4">
+          <input list="master-items-datalist" type="text" placeholder="Item name..." value="${prefill ? escapeHtml(prefill.item) : ""}" onchange="autoSelectRowKind(this)" class="ing-item w-full rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div class="col-span-5 sm:col-span-3">
+          <select class="ing-kind w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs font-semibold">
+            <option value="RAW" ${!prefill || prefill.kind === "RAW" ? "selected" : ""}>RAW</option>
+            <option value="PISA" ${prefill && prefill.kind === "PISA" ? "selected" : ""}>PISA</option>
+            <option value="GARAM_MASALA" ${prefill && prefill.kind === "GARAM_MASALA" ? "selected" : ""}>GARAM_MASALA</option>
+          </select>
+        </div>
+        <div class="col-span-3 sm:col-span-2">
+          <input type="number" step="0.001" placeholder="Qty" value="${prefill ? prefill.qty : ""}" class="ing-qty w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs sm:text-sm" />
+        </div>
+        <div class="col-span-3 sm:col-span-2">
+          <select class="ing-unit w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs sm:text-sm">${unitOptions}</select>
+        </div>
+        <div class="col-span-1 text-center">
+          <button type="button" onclick="this.closest('.ing-builder-row').remove()" class="text-rose-600 hover:text-rose-800 font-bold text-base cursor-pointer">×</button>
+        </div>
+      `;
+      container.appendChild(row);
+    }
+
+    function autoSelectRowKind(inputEl) {
+      const name = (inputEl.value || "").trim();
+      if (!name) return;
+      const mapped = appState.itemKindMap[name] || inferDefaultKind(name);
+      const kindSelect = inputEl.closest(".ing-builder-row").querySelector(".ing-kind");
+      if (kindSelect) kindSelect.value = mapped;
+    }
+
+    function saveNewDish() {
+      const editingId = document.getElementById("editing-dish-id").value.trim();
+      const name = document.getElementById("new-dish-name").value.trim();
+      const mode = document.getElementById("new-dish-mode").value;
+      const yieldVal = parseFloat(document.getElementById("new-dish-yield").value);
+      const yieldPerUnit = !isNaN(yieldVal) && yieldVal > 0 ? yieldVal : null;
+      const customUnit = document.getElementById("new-dish-unit").value.trim() || "Batch";
+      const customDivisor = Math.max(1, parseFloat(document.getElementById("new-dish-divisor").value) || 1);
+
+      if (!name) {
+        showToast("Please enter a Dish Name.", "error");
+        return;
+      }
+
+      const batchDenom = mode === "Custom" ? customDivisor : 1;
+      const unitLabel = mode === "Custom" ? customUnit : mode;
+
+      const rows = Array.from(document.querySelectorAll("#new-dish-ingredients-container .ing-builder-row"));
+      const parsedIngredients = [];
+      rows.forEach(r => {
+        const item = r.querySelector(".ing-item").value.trim();
+        const kind = r.querySelector(".ing-kind").value;
+        const qty = parseFloat(r.querySelector(".ing-qty").value);
+        const unit = r.querySelector(".ing-unit").value;
+        if (item && !isNaN(qty) && qty > 0) {
+          parsedIngredients.push({ item, kind, qty, unit });
+          if (!appState.masterItems.includes(item)) appState.masterItems.push(item);
+          appState.itemKindMap[item] = kind;
+        }
+      });
+
+      if (parsedIngredients.length === 0) {
+        showToast("Please add at least 1 ingredient with quantity > 0.", "error");
+        return;
+      }
+
+      appState.masterItems.sort();
+
+      if (editingId) {
+        const existingDish = appState.dishes.find(d => d.id === editingId);
+        const oldName = existingDish ? existingDish.name : name;
+        if (existingDish) {
+          existingDish.name = name;
+          existingDish.label = name;
+          existingDish.mode = mode;
+          existingDish.batchDenom = batchDenom;
+          existingDish.yieldPerUnit = yieldPerUnit;
+          existingDish.unitLabel = unitLabel;
+          existingDish.note = mode === "Custom"
+            ? `Custom Batch / ${batchDenom} ${unitLabel}`
+            : `${mode}${yieldPerUnit ? ` (~${yieldPerUnit} servings)` : ""}`;
+        }
+        appState.recipes = appState.recipes.filter(r => r.food !== oldName && r.food !== name);
+        let maxId = appState.recipes.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0);
+        parsedIngredients.forEach(ing => {
+          maxId++;
+          appState.recipes.push({
+            id: maxId,
+            item: ing.item,
+            food: name,
+            unit: ing.unit,
+            qty: ing.qty,
+            batchDenom,
+            kind: ing.kind
+          });
+        });
+        cancelEditDish();
+        saveState();
+        renderAll();
+        showToast(`Dish "${name}" updated!`, "success");
+      } else {
+        const duplicate = appState.dishes.find(d => d.name.toLowerCase() === name.toLowerCase());
+        if (duplicate) {
+          showToast(`Dish "${name}" already exists. Use Edit below to modify it.`, "error");
+          return;
+        }
+        const newDish = {
+          id: `dish_${Date.now()}`,
+          name,
+          label: name,
+          mode,
+          qty: 0,
+          defaultQty: mode === "Custom" ? batchDenom : 1,
+          batchDenom,
+          yieldPerUnit,
+          unitLabel,
+          note: mode === "Custom"
+            ? `Custom Batch / ${batchDenom} ${unitLabel}`
+            : `${mode}${yieldPerUnit ? ` (~${yieldPerUnit} servings)` : ""}`
+        };
+        appState.dishes.push(newDish);
+        let maxId = appState.recipes.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0);
+        parsedIngredients.forEach(ing => {
+          maxId++;
+          appState.recipes.push({
+            id: maxId,
+            item: ing.item,
+            food: name,
+            unit: ing.unit,
+            qty: ing.qty,
+            batchDenom,
+            kind: ing.kind
+          });
+        });
+        resetDishForm();
+        saveState();
+        renderAll();
+        showToast(`Dish "${name}" added to calculator!`, "success");
+      }
+    }
+
+    function resetDishForm() {
+      document.getElementById("editing-dish-id").value = "";
+      document.getElementById("new-dish-name").value = "";
+      document.getElementById("new-dish-mode").value = "Deg";
+      document.getElementById("new-dish-yield").value = "";
+      document.getElementById("new-dish-unit").value = "Rotis";
+      document.getElementById("new-dish-divisor").value = "900";
+      applyBatchModePreset();
+      document.getElementById("new-dish-ingredients-container").innerHTML = "";
+      addNewIngredientRow();
+      addNewIngredientRow();
+      addNewIngredientRow();
+    }
+
+    function startEditDish(dishId) {
+      const dish = appState.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      document.getElementById("editing-dish-id").value = dish.id;
+      document.getElementById("new-dish-name").value = dish.name;
+      document.getElementById("new-dish-mode").value = dish.mode || "Deg";
+      document.getElementById("new-dish-yield").value = dish.yieldPerUnit || "";
+      document.getElementById("new-dish-unit").value = dish.unitLabel || "Batch";
+      document.getElementById("new-dish-divisor").value = dish.batchDenom || 1;
+      applyBatchModePreset();
+
+      document.getElementById("dish-form-title").textContent = `Edit Dish: ${dish.name}`;
+      document.getElementById("editing-dish-badge").classList.remove("hidden");
+      document.getElementById("cancel-edit-dish-btn").classList.remove("hidden");
+      document.getElementById("cancel-edit-dish-btn-bottom").classList.remove("hidden");
+      document.getElementById("save-dish-submit-btn").textContent = "Update Dish Recipe";
+
+      const container = document.getElementById("new-dish-ingredients-container");
+      container.innerHTML = "";
+      const dishRecipes = appState.recipes.filter(r => r.food === dish.name);
+      if (dishRecipes.length > 0) {
+        dishRecipes.forEach(r => addNewIngredientRow(r));
+      } else {
+        addNewIngredientRow();
+      }
+      document.getElementById("dish-editor-card").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function cancelEditDish() {
+      document.getElementById("dish-form-title").textContent = "Add New Dish Recipe";
+      document.getElementById("editing-dish-badge").classList.add("hidden");
+      document.getElementById("cancel-edit-dish-btn").classList.add("hidden");
+      document.getElementById("cancel-edit-dish-btn-bottom").classList.add("hidden");
+      document.getElementById("save-dish-submit-btn").textContent = "Save Dish to Calculator";
+      resetDishForm();
+    }
+
+    function deleteSavedDish(dishId) {
+      const dish = appState.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+      openConfirm("Delete Dish", `Are you sure you want to permanently delete "${dish.name}" and all its ingredients?`, () => {
+        appState.dishes = appState.dishes.filter(d => d.id !== dishId);
+        appState.recipes = appState.recipes.filter(r => r.food !== dish.name);
+        if (document.getElementById("editing-dish-id").value === dishId) cancelEditDish();
+        saveState();
+        renderAll();
+        showToast(`Dish "${dish.name}" deleted.`, "info");
+      });
+    }
+
+    function renderSavedDishesList() {
+      const container = document.getElementById("saved-dishes-list-container");
+      document.getElementById("saved-dishes-count-badge").textContent = `${appState.dishes.length} Dishes`;
+
+      if (appState.dishes.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-slate-400 text-xs sm:text-sm">No dishes saved yet. Add a new dish above.</div>`;
+        return;
+      }
+
+      container.innerHTML = appState.dishes.map(d => {
+        const ingCount = appState.recipes.filter(r => r.food === d.name).length;
+        const meta = d.mode === "Custom"
+          ? `Mode: Custom • Batch Divisor: ${d.batchDenom} ${d.unitLabel || ""} • ${ingCount} Ingredients`
+          : `Mode: ${d.mode}${d.yieldPerUnit ? ` • Servings/Batch: ${d.yieldPerUnit}` : ""} • ${ingCount} Ingredients`;
+        return `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">${escapeHtml(d.name)}</h3>
+              <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(meta)}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="startEditDish('${d.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 cursor-pointer">Edit</button>
+              <button type="button" onclick="deleteSavedDish('${d.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function appendIngredientToDish() {
+      const food = document.getElementById("append-dish-select").value;
+      const item = document.getElementById("append-item-input").value.trim();
+      const kind = document.getElementById("append-kind-select").value;
+      const unit = document.getElementById("append-unit-select").value;
+      const qty = parseFloat(document.getElementById("append-qty-input").value);
+
+      if (!food || !item || isNaN(qty) || qty <= 0) {
+        showToast("Select a dish, item name, and valid quantity > 0.", "error");
+        return;
+      }
+
+      const dish = appState.dishes.find(d => d.name === food);
+      const batchDenom = dish ? (Number(dish.batchDenom) || 1) : 1;
+      const maxId = appState.recipes.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0);
+
+      appState.recipes.push({
+        id: maxId + 1,
+        item,
+        food,
+        unit,
+        qty,
+        batchDenom,
+        kind
+      });
+
+      if (!appState.masterItems.includes(item)) {
+        appState.masterItems.push(item);
+        appState.masterItems.sort();
+      }
+      appState.itemKindMap[item] = kind;
+
+      document.getElementById("append-item-input").value = "";
+      document.getElementById("append-qty-input").value = "";
+      saveState();
+      renderAll();
+      showToast(`Added ${item} to ${food}!`, "success");
+    }
+
+    function renameItemSpelling() {
+      const oldName = document.getElementById("rename-old-item-select").value;
+      const newName = document.getElementById("rename-new-item-input").value.trim();
+      if (!oldName || !newName) {
+        showToast("Select an existing item and enter the corrected spelling.", "error");
+        return;
+      }
+      appState.recipes.forEach(r => {
+        if (r.item === oldName) r.item = newName;
+      });
+      const kind = appState.itemKindMap[oldName] || inferDefaultKind(oldName);
+      delete appState.itemKindMap[oldName];
+      appState.itemKindMap[newName] = kind;
+      appState.masterItems = Array.from(new Set(appState.masterItems.map(i => i === oldName ? newName : i))).sort();
+
+      document.getElementById("rename-new-item-input").value = "";
+      saveState();
+      renderAll();
+      showToast(`Renamed "${oldName}" to "${newName}" everywhere!`, "success");
+    }
+
+    function addMasterItem() {
+      const name = document.getElementById("master-new-item").value.trim();
+      const kind = document.getElementById("master-new-kind").value;
+      if (!name) {
+        showToast("Enter an item name.", "error");
+        return;
+      }
+      if (!appState.masterItems.includes(name)) {
+        appState.masterItems.push(name);
+        appState.masterItems.sort();
+      }
+      appState.itemKindMap[name] = kind;
+      document.getElementById("master-new-item").value = "";
+      saveState();
+      renderAll();
+      showToast(`Added "${name}" (${kind}) to Master Items.`, "success");
+    }
+
+    function addMasterUnit() {
+      const unit = document.getElementById("master-new-unit").value.trim();
+      if (!unit) return;
+      if (!appState.masterUnits.includes(unit)) {
+        appState.masterUnits.push(unit);
+      }
+      document.getElementById("master-new-unit").value = "";
+      saveState();
+      renderAll();
+      showToast(`Added unit "${unit}".`, "success");
+    }
+
+    function renderMasterSection() {
+      document.getElementById("master-units-count").textContent = appState.masterUnits.length;
+      document.getElementById("master-units-list").innerHTML = appState.masterUnits.map(u =>
+        `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#e2e8f0] text-xs font-medium text-slate-700">${escapeHtml(u)}</span>`
+      ).join("");
+
+      const search = (document.getElementById("master-search-box").value || "").trim().toLowerCase();
+      const filtered = appState.masterItems.filter(i => !search || i.toLowerCase().includes(search));
+      document.getElementById("master-total-count").textContent = appState.masterItems.length;
+      document.getElementById("master-items-preview").innerHTML = filtered.map(it => {
+        const k = appState.itemKindMap[it] || inferDefaultKind(it);
+        return `
+          <div class="px-3 py-2 flex items-center justify-between">
+            <span class="font-medium text-slate-800">${escapeHtml(it)}</span>
+            ${getKindBadge(k)}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openDefaultCodeModal() {
+      const cleanDishes = appState.dishes.map(d => ({ ...d, qty: 0 }));
+      const cleanTuples = appState.recipes.map(r => [r.item, r.food, r.unit, Number(r.qty), Number(r.batchDenom) || 1, r.kind]);
+      const snippet = `const DEFAULT_DISHES = ${JSON.stringify(cleanDishes, null, 2)};\n\nconst RAW_RECIPE_TUPLES = ${JSON.stringify(cleanTuples, null, 2)};`;
+      document.getElementById("default-code-textarea").value = snippet;
+      const modal = document.getElementById("default-code-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDefaultCodeModal() {
+      const modal = document.getElementById("default-code-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyDefaultCodeSnippet() {
+      const text = document.getElementById("default-code-textarea").value;
+      copyTextToClipboard(text, "Code snippet copied! Paste it into index.html.");
+    }
+
+    function populateDropdowns() {
+      const dishFilter = document.getElementById("filter-dish");
+      const currentFilter = dishFilter.value;
+      dishFilter.innerHTML = `<option value="ALL">All Active Dishes</option>` +
+        appState.dishes.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join("");
+      if ([...dishFilter.options].some(o => o.value === currentFilter)) dishFilter.value = currentFilter;
+
+      const appendDish = document.getElementById("append-dish-select");
+      appendDish.innerHTML = appState.dishes.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.name)}</option>`).join("");
+
+      const appendUnit = document.getElementById("append-unit-select");
+      appendUnit.innerHTML = appState.masterUnits.map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`).join("");
+
+      const renameSelect = document.getElementById("rename-old-item-select");
+      renameSelect.innerHTML = appState.masterItems.map(i => `<option value="${escapeHtml(i)}">${escapeHtml(i)}</option>`).join("");
+
+      const datalist = document.getElementById("master-items-datalist");
+      datalist.innerHTML = appState.masterItems.map(i => `<option value="${escapeHtml(i)}"></option>`).join("");
+    }
+
     function renderAll() {
       populateDropdowns();
       renderDishCards();
@@ -759,940 +1777,13 @@
       updatePrintHeader();
     }
 
-    function populateDropdowns() {
-      const filterDish = document.getElementById("filter-dish");
-      const currentFilter = filterDish.value;
-      filterDish.innerHTML = `<option value="ALL">All Active Dishes</option>` +
-        appState.dishes.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.label || d.name)}</option>`).join("");
-      if ([...filterDish.options].some(o => o.value === currentFilter)) {
-        filterDish.value = currentFilter;
-      }
-
-      const appendDish = document.getElementById("append-dish-select");
-      appendDish.innerHTML = appState.dishes.length === 0
-        ? `<option value="">-- Add a dish first --</option>`
-        : appState.dishes.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.label || d.name)}</option>`).join("");
-      const appendUnit = document.getElementById("append-unit-select");
-      appendUnit.innerHTML = appState.masterUnits
-        .map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`)
-        .join("");
-
-      const datalist = document.getElementById("master-items-datalist");
-      datalist.innerHTML = appState.masterItems
-        .map(item => `<option value="${escapeHtml(item)}">`)
-        .join("");
-
-      const renameSelect = document.getElementById("rename-old-item-select");
-      const currentRename = renameSelect.value;
-      const allKnownItems = [...new Set([...appState.masterItems, ...appState.recipes.map(r => r.item)])].sort((a, b) => a.localeCompare(b));
-      renameSelect.innerHTML = allKnownItems
-        .map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`)
-        .join("");
-      if (allKnownItems.includes(currentRename)) {
-        renameSelect.value = currentRename;
-      }
-    }
-
-    function renderDishCards() {
-      const grid = document.getElementById("dish-cards-grid");
-      let activeCount = 0;
-      let totalServings = 0;
-
-      if (appState.dishes.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-            <h3 class="text-base font-bold text-slate-900">No Dishes Added Yet</h3>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">Start by adding your own dishes (Deg, Patila, or Custom batch formulas) in <strong>4. Add Dish & Master</strong>.</p>
-            <button type="button" onclick="switchTab('manage')" class="mt-4 inline-flex items-center gap-2 bg-[#0f5132] hover:bg-emerald-900 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
-              + Add Your First Dish
-            </button>
-          </div>
-        `;
-        document.getElementById("active-dish-count").textContent = "0";
-        document.getElementById("total-est-servings").textContent = "0";
-        return;
-      }
-
-      grid.innerHTML = appState.dishes.map((dish, index) => {
-        const qty = Number(dish.qty) || 0;
-        const isActive = qty > 0;
-        const denom = Number(dish.batchDenom) || 1;
-        const modeBadge = dish.mode || (denom > 1 ? "Custom" : (dish.unitLabel || "Deg"));
-
-        let dishServings = 0;
-        if (isActive) {
-          activeCount++;
-          if (dish.yieldPerUnit) {
-            dishServings = (qty / denom) * dish.yieldPerUnit;
-            totalServings += dishServings;
-          }
-        }
-
-        const step = denom > 1 ? 100 : 1;
-        const metaText = dish.yieldPerUnit
-          ? `~${dish.yieldPerUnit} servings / ${denom > 1 ? denom + " " + dish.unitLabel : modeBadge}`
-          : (denom > 1 ? `Batch Divisor: ${denom} ${dish.unitLabel}` : `Per ${modeBadge}`);
-
-        return `
-          <div class="rounded-2xl p-3.5 border transition-all ${
-            isActive
-              ? "bg-white border-emerald-300 shadow-xs ring-1 ring-emerald-500/20"
-              : "bg-slate-100/70 border-[#e2e8f0] opacity-80"
-          }">
-            <div class="flex items-start justify-between gap-2 mb-1.5">
-              <div>
-                <h3 class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(dish.label || dish.name)}</h3>
-                <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-[#e2e8f0]">
-                  ${escapeHtml(modeBadge)}
-                </span>
-              </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                isActive ? "bg-emerald-100 text-[#0f5132]" : "bg-slate-200 text-slate-600"
-              }">
-                ${isActive ? "Active" : "Off"}
-              </span>
-            </div>
-
-            <div class="text-[11px] font-medium text-slate-500 mt-1">
-              ${escapeHtml(metaText)}
-              ${isActive && dishServings > 0 ? `<div class="text-[#0f5132] font-semibold mt-0.5">Total: ~${Math.round(dishServings).toLocaleString()} servings</div>` : ""}
-            </div>
-
-            <div class="flex items-center gap-1.5 mt-3">
-              <button type="button" onclick="adjustDishQty(${index}, -${step})" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base flex items-center justify-center transition cursor-pointer select-none">-</button>
-              <input
-                type="number"
-                min="0"
-                step="any"
-                value="${qty}"
-                onchange="setDishQty(${index}, this.value)"
-                class="flex-1 w-full text-center font-extrabold text-base rounded-xl border ${
-                  isActive ? "border-emerald-300 bg-emerald-50/40 text-[#0f5132]" : "border-[#e2e8f0] bg-white text-slate-600"
-                } py-1.5 px-2 focus:border-[#0f5132] focus:outline-hidden"
-              />
-              <button type="button" onclick="adjustDishQty(${index}, ${step})" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-[#0f5132] font-bold text-base flex items-center justify-center transition cursor-pointer select-none">+</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      document.getElementById("active-dish-count").textContent = activeCount;
-      document.getElementById("total-est-servings").textContent = Math.round(totalServings).toLocaleString();
-    }
-
-    function adjustDishQty(index, delta) {
-      const current = Number(appState.dishes[index].qty) || 0;
-      const next = Math.max(0, Math.round((current + delta) * 1000) / 1000);
-      appState.dishes[index].qty = next;
-      saveState();
-      renderDishCards();
-      renderRecipeTable();
-      renderSummaryTab();
-      renderMasalaTab();
-    }
-
-    function setDishQty(index, val) {
-      const next = Math.max(0, parseFloat(val) || 0);
-      appState.dishes[index].qty = next;
-      saveState();
-      renderDishCards();
-      renderRecipeTable();
-      renderSummaryTab();
-      renderMasalaTab();
-    }
-
-    function renderKindPill(kind) {
-      if (kind === "GARAM_MASALA") {
-        return `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">GARAM_MASALA</span>`;
-      }
-      if (kind === "PISA") {
-        return `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-[#0f5132]">PISA</span>`;
-      }
-      return `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">RAW</span>`;
-    }
-
-    function renderRecipeTable() {
-      const tbody = document.getElementById("recipe-table-body");
-      const search = document.getElementById("filter-search").value.trim().toLowerCase();
-      const dishFilter = document.getElementById("filter-dish").value;
-      const kindFilter = document.getElementById("filter-kind").value;
-
-      const dishMap = {};
-      appState.dishes.forEach(d => {
-        dishMap[d.name.toLowerCase()] = d;
-      });
-
-      const filteredRows = appState.recipes.filter(row => {
-        const dishObj = dishMap[row.food.toLowerCase()];
-        if (!dishObj) return false;
-
-        if (dishFilter === "ALL") {
-          if ((Number(dishObj.qty) || 0) <= 0) return false;
-        } else {
-          if (row.food !== dishFilter) return false;
-        }
-
-        const rowKind = normalizeKind(row.kind, row.item);
-        if (kindFilter !== "ALL" && rowKind !== kindFilter) return false;
-
-        if (search) {
-          const matchItem = row.item.toLowerCase().includes(search);
-          const matchFood = row.food.toLowerCase().includes(search);
-          if (!matchItem && !matchFood) return false;
-        }
-        return true;
-      });
-
-      if (filteredRows.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="6" class="py-10 px-4 text-center text-slate-500 text-sm">
-              ${appState.dishes.length === 0
-                ? "No dishes added yet. Go to <strong>4. Add Dish & Master</strong> to add your dishes."
-                : "No active ingredients match your filter. Set a dish quantity above 0 to see required quantities."}
-            </td>
-          </tr>
-        `;
-        return;
-      }
-
-      tbody.innerHTML = filteredRows.map(row => {
-        const dishObj = dishMap[row.food.toLowerCase()];
-        const mult = getDishMultiplier(dishObj);
-        const totalQty = (Number(row.qty) || 0) * mult;
-        const rowKind = normalizeKind(row.kind, row.item);
-
-        return `
-          <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-2.5 px-4 font-semibold text-slate-900">
-              <span>${escapeHtml(row.item)}</span>
-              ${renderKindPill(rowKind)}
-            </td>
-            <td class="py-2.5 px-4 text-slate-700 text-xs sm:text-sm">${escapeHtml(dishObj.label || row.food)}</td>
-            <td class="py-2.5 px-4 text-xs font-semibold text-slate-600">${escapeHtml(row.unit)}</td>
-            <td class="py-2.5 px-4 text-right font-medium text-slate-600">
-              <span class="inline-flex items-center justify-end gap-1.5 bg-slate-100 border border-[#e2e8f0] rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700" title="Base recipe quantity is strictly locked">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                ${row.qty} ${escapeHtml(row.unit)}
-              </span>
-            </td>
-            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132] bg-emerald-50/40">
-              ${formatQuantity(totalQty, row.unit)}
-            </td>
-            <td class="py-2.5 px-3 text-center no-print">
-              <button onclick="deleteRecipeRow(${row.id})" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer" title="Remove ingredient row">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-    }
-
-    function deleteRecipeRow(rowId) {
-      openConfirm("Remove Row", "Remove this ingredient line from the dish recipe?", () => {
-        appState.recipes = appState.recipes.filter(r => r.id !== rowId);
-        saveState();
-        renderAll();
-        showToast("Ingredient row removed.", "info");
-      });
-    }
-
-    // =========================================================================
-    // 5. CONSOLIDATED LIST TAB (PISI HUI VS BAAKI SAAMAN / RAW)
-    // =========================================================================
-    function getConsolidatedGroups() {
-      const dishMap = {};
-      appState.dishes.forEach(d => {
-        dishMap[d.name.toLowerCase()] = d;
-      });
-
-      const pisiMap = new Map();
-      const rawMap = new Map();
-
-      appState.recipes.forEach(row => {
-        const dishObj = dishMap[row.food.toLowerCase()];
-        if (!dishObj) return;
-        const mult = getDishMultiplier(dishObj);
-        if (mult <= 0) return;
-
-        const totalQty = (Number(row.qty) || 0) * mult;
-        if (totalQty <= 0) return;
-
-        const rowKind = normalizeKind(row.kind, row.item);
-        const targetMap = (rowKind === "PISA" || rowKind === "GARAM_MASALA") ? pisiMap : rawMap;
-        const key = `${row.item.toLowerCase()}__${row.unit.toLowerCase()}`;
-
-        if (!targetMap.has(key)) {
-          targetMap.set(key, {
-            item: row.item,
-            unit: row.unit,
-            totalQty: 0,
-            dishes: new Set()
-          });
-        }
-        const entry = targetMap.get(key);
-        entry.totalQty += totalQty;
-        entry.dishes.add(dishObj.label || dishObj.name);
-      });
-
-      const pisiList = [...pisiMap.values()].sort((a, b) => a.item.localeCompare(b.item));
-      const rawList = [...rawMap.values()].sort((a, b) => a.item.localeCompare(b.item));
-      return { pisiList, rawList };
-    }
-
-    function renderSummaryTab() {
-      const { pisiList, rawList } = getConsolidatedGroups();
-      const filter = document.getElementById("summary-kind-filter").value;
-
-      const pisiCard = document.getElementById("pisi-summary-card");
-      const rawCard = document.getElementById("raw-summary-card");
-      const container = document.getElementById("summary-cards-container");
-
-      if (filter === "PISI") {
-        pisiCard.classList.remove("hidden");
-        rawCard.classList.add("hidden");
-        container.className = "grid grid-cols-1 gap-6";
-      } else if (filter === "RAW") {
-        pisiCard.classList.add("hidden");
-        rawCard.classList.remove("hidden");
-        container.className = "grid grid-cols-1 gap-6";
-      } else {
-        pisiCard.classList.remove("hidden");
-        rawCard.classList.remove("hidden");
-        container.className = "grid grid-cols-1 lg:grid-cols-2 gap-6";
-      }
-
-      document.getElementById("pisi-items-count").textContent = `${pisiList.length} Items`;
-      document.getElementById("raw-items-count").textContent = `${rawList.length} Items`;
-
-      const pisiTbody = document.getElementById("pisi-summary-tbody");
-      pisiTbody.innerHTML = pisiList.length === 0
-        ? `<tr><td colspan="4" class="py-8 px-4 text-center text-slate-400 text-xs">No active Pisi Hui / Garam Masala items. Set dish quantities above 0.</td></tr>`
-        : pisiList.map((entry, i) => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 text-slate-400 font-medium text-xs">${i + 1}</td>
-            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(entry.item)}</td>
-            <td class="py-2.5 px-4 text-xs text-slate-500">${escapeHtml([...entry.dishes].join(", "))}</td>
-            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132]">${formatQuantity(entry.totalQty, entry.unit)}</td>
-          </tr>
-        `).join("");
-
-      const rawTbody = document.getElementById("raw-summary-tbody");
-      rawTbody.innerHTML = rawList.length === 0
-        ? `<tr><td colspan="4" class="py-8 px-4 text-center text-slate-400 text-xs">No active Raw / Baaki Saaman items. Set dish quantities above 0.</td></tr>`
-        : rawList.map((entry, i) => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 text-slate-400 font-medium text-xs">${i + 1}</td>
-            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(entry.item)}</td>
-            <td class="py-2.5 px-4 text-xs text-slate-500">${escapeHtml([...entry.dishes].join(", "))}</td>
-            <td class="py-2.5 px-4 text-right font-bold text-slate-900">${formatQuantity(entry.totalQty, entry.unit)}</td>
-          </tr>
-        `).join("");
-    }
-
-    function copyWhatsAppSummary() {
-      const { pisiList, rawList } = getConsolidatedGroups();
-      if (pisiList.length === 0 && rawList.length === 0) {
-        showToast("No active items to copy. Add a dish and set quantity > 0.", "error");
-        return;
-      }
-      const lines = ["*Langar Food Estimator — Consolidated List*", ""];
-      if (pisiList.length > 0) {
-        lines.push("*1. PISI HUI / PISWANE WALI CHEEZEIN:*");
-        pisiList.forEach((p, idx) => {
-          lines.push(`${idx + 1}. ${p.item}: *${formatPlainQuantity(p.totalQty, p.unit)}*`);
-        });
-        lines.push("");
-      }
-      if (rawList.length > 0) {
-        lines.push("*2. BAAKI SAAMAN / RAW ITEMS:*");
-        rawList.forEach((r, idx) => {
-          lines.push(`${idx + 1}. ${r.item}: *${formatPlainQuantity(r.totalQty, r.unit)}*`);
-        });
-      }
-      copyTextToClipboard(lines.join("\n"), "WhatsApp ration & spice list copied!");
-    }
-
-    // =========================================================================
-    // 6. GARAM MASALA BLENDER TAB (LOCKED CALCULATOR-LINKED BREAKDOWN)
-    // =========================================================================
-    function renderMasalaTab() {
-      const container = document.getElementById("dish-wise-masala-tables");
-      const pisaTbody = document.getElementById("pisa-blender-consolidated-tbody");
-      const activeDishesBadge = document.getElementById("masala-active-dishes-badge");
-      const pisaCountBadge = document.getElementById("pisa-blender-count-badge");
-
-      const activeDishes = appState.dishes.filter(d => (Number(d.qty) || 0) > 0);
-      activeDishesBadge.textContent = `${activeDishes.length} ${activeDishes.length === 1 ? "Dish" : "Dishes"}`;
-
-      const consolidatedPisaMap = new Map();
-      const dishCardsHtml = [];
-
-      activeDishes.forEach(dish => {
-        const mult = getDishMultiplier(dish);
-        const dishRecipes = appState.recipes.filter(r => r.food.toLowerCase() === dish.name.toLowerCase());
-        const gmItems = [];
-        const pisaItems = [];
-
-        dishRecipes.forEach(r => {
-          const kind = normalizeKind(r.kind, r.item);
-          const reqQty = (Number(r.qty) || 0) * mult;
-          if (reqQty <= 0) return;
-
-          if (kind === "GARAM_MASALA") {
-            gmItems.push({ ...r, reqQty });
-          } else if (kind === "PISA") {
-            pisaItems.push({ ...r, reqQty });
-            const key = `${r.item.toLowerCase()}__${r.unit.toLowerCase()}`;
-            if (!consolidatedPisaMap.has(key)) {
-              consolidatedPisaMap.set(key, {
-                item: r.item,
-                unit: r.unit,
-                totalQty: 0,
-                dishes: new Set()
-              });
-            }
-            const entry = consolidatedPisaMap.get(key);
-            entry.totalQty += reqQty;
-            entry.dishes.add(dish.label || dish.name);
-          }
-        });
-
-        if (gmItems.length === 0 && pisaItems.length === 0) return;
-
-        const qtyBadge = `${dish.qty} ${dish.unitLabel || dish.mode || "Batch"}`;
-        dishCardsHtml.push(`
-          <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden">
-            <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between gap-2">
-              <div>
-                <h4 class="font-bold text-sm">${escapeHtml(dish.label || dish.name)}</h4>
-                <p class="text-[11px] text-slate-300">Calculator Quantity: <strong>${escapeHtml(qtyBadge)}</strong></p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">
-                ${gmItems.length} Garam Masala • ${pisaItems.length} Pisa
-              </span>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse">
-                <thead>
-                  <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase border-b border-[#e2e8f0]">
-                    <th class="py-2 px-4">Spice / Masala Item</th>
-                    <th class="py-2 px-3">Category</th>
-                    <th class="py-2 px-4 text-right bg-emerald-50/70 text-[#0f5132]">Required Qty</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
-                  ${gmItems.map(g => `
-                    <tr class="hover:bg-amber-50/40">
-                      <td class="py-2 px-4 font-semibold text-slate-900">${escapeHtml(g.item)}</td>
-                      <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">GARAM MASALA</span></td>
-                      <td class="py-2 px-4 text-right font-bold text-[#0f5132]">${formatQuantity(g.reqQty, g.unit)}</td>
-                    </tr>
-                  `).join("")}
-                  ${pisaItems.map(p => `
-                    <tr class="hover:bg-emerald-50/40">
-                      <td class="py-2 px-4 font-semibold text-slate-900">${escapeHtml(p.item)}</td>
-                      <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-[#0f5132]">PISA HUA</span></td>
-                      <td class="py-2 px-4 text-right font-bold text-slate-900">${formatQuantity(p.reqQty, p.unit)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `);
-      });
-
-      container.innerHTML = dishCardsHtml.length === 0
-        ? `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs sm:text-sm text-slate-500">
-            No active dishes with Garam Masala or Pisa items. Add dishes and set quantities &gt; 0 on the <strong>Estimate Calculator</strong> tab.
-          </div>`
-        : dishCardsHtml.join("");
-
-      const pisaConsolidatedList = [...consolidatedPisaMap.values()].sort((a, b) => a.item.localeCompare(b.item));
-      pisaCountBadge.textContent = `${pisaConsolidatedList.length} Items`;
-
-      pisaTbody.innerHTML = pisaConsolidatedList.length === 0
-        ? `<tr><td colspan="3" class="py-8 px-4 text-center text-slate-400 text-xs">No active Pisa Hua items across selected dishes.</td></tr>`
-        : pisaConsolidatedList.map(entry => `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(entry.item)}</td>
-            <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml([...entry.dishes].join(", "))}</td>
-            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132]">${formatQuantity(entry.totalQty, entry.unit)}</td>
-          </tr>
-        `).join("");
-    }
-
-    // =========================================================================
-    // 7. ADD / EDIT / DELETE DISH & MASTER TAB
-    // =========================================================================
-    function applyBatchModePreset() {
-      const mode = document.getElementById("new-dish-mode").value;
-      const customBox = document.getElementById("new-dish-custom-box");
-      const divisorInput = document.getElementById("new-dish-divisor");
-      const unitInput = document.getElementById("new-dish-unit");
-
-      if (mode === "Custom") {
-        customBox.classList.remove("hidden");
-        customBox.classList.add("grid");
-        if (!divisorInput.value || Number(divisorInput.value) <= 1) {
-          divisorInput.value = 900;
-        }
-      } else {
-        customBox.classList.add("hidden");
-        customBox.classList.remove("grid");
-        divisorInput.value = 1;
-        unitInput.value = mode;
-      }
-    }
-
-    function addNewIngredientRow(prefill = null) {
-      const container = document.getElementById("new-dish-ingredients-container");
-      const rowDiv = document.createElement("div");
-      rowDiv.className = "grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-[#e2e8f0] new-ing-row";
-
-      const itemVal = prefill ? escapeHtml(prefill.item) : "";
-      const kindVal = prefill ? normalizeKind(prefill.kind, prefill.item) : "RAW";
-      const qtyVal = prefill && prefill.qty !== undefined ? prefill.qty : "";
-      const unitVal = prefill ? prefill.unit : (appState.masterUnits[0] || "Kg");
-
-      const unitsList = appState.masterUnits.includes(unitVal)
-        ? appState.masterUnits
-        : [unitVal, ...appState.masterUnits];
-
-      rowDiv.innerHTML = `
-        <div class="col-span-4">
-          <input list="master-items-datalist" value="${itemVal}" placeholder="Item name..." class="ing-item w-full rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-xs" />
-        </div>
-        <div class="col-span-3">
-          <select class="ing-kind w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs font-semibold">
-            <option value="RAW" ${kindVal === "RAW" ? "selected" : ""}>RAW</option>
-            <option value="PISA" ${kindVal === "PISA" ? "selected" : ""}>PISA</option>
-            <option value="GARAM_MASALA" ${kindVal === "GARAM_MASALA" ? "selected" : ""}>GARAM_MASALA</option>
-          </select>
-        </div>
-        <div class="col-span-2">
-          <input type="number" step="0.001" value="${qtyVal}" placeholder="Qty" class="ing-qty w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs text-right" />
-        </div>
-        <div class="col-span-2">
-          <select class="ing-unit w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs">
-            ${unitsList.map(u => `<option value="${escapeHtml(u)}" ${u === unitVal ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
-          </select>
-        </div>
-        <div class="col-span-1 text-center">
-          <button type="button" onclick="this.closest('.new-ing-row').remove()" class="text-rose-600 hover:text-rose-800 font-bold text-sm cursor-pointer">×</button>
-        </div>
-      `;
-      container.appendChild(rowDiv);
-    }
-
-    function editDish(dishId) {
-      const dish = appState.dishes.find(d => d.id === dishId);
-      if (!dish) return;
-
-      document.getElementById("editing-dish-id").value = dish.id;
-      document.getElementById("dish-form-title").textContent = `Edit Dish: ${dish.label || dish.name}`;
-      document.getElementById("editing-dish-badge").classList.remove("hidden");
-      document.getElementById("cancel-edit-dish-btn").classList.remove("hidden");
-      document.getElementById("cancel-edit-dish-btn-bottom").classList.remove("hidden");
-      document.getElementById("save-dish-submit-btn").textContent = "Update Dish Recipe";
-
-      document.getElementById("new-dish-name").value = dish.name;
-      const mode = dish.mode || ((Number(dish.batchDenom) || 1) > 1 ? "Custom" : (dish.unitLabel === "Patila" ? "Patila" : "Deg"));
-      document.getElementById("new-dish-mode").value = mode;
-      applyBatchModePreset();
-
-      document.getElementById("new-dish-yield").value = dish.yieldPerUnit || "";
-      if (mode === "Custom") {
-        document.getElementById("new-dish-unit").value = dish.unitLabel || "Batch";
-        document.getElementById("new-dish-divisor").value = dish.batchDenom || 1;
-      }
-
-      const container = document.getElementById("new-dish-ingredients-container");
-      container.innerHTML = "";
-      const dishRecipes = appState.recipes.filter(r => r.food.toLowerCase() === dish.name.toLowerCase());
-      if (dishRecipes.length > 0) {
-        dishRecipes.forEach(r => addNewIngredientRow(r));
-      } else {
-        addNewIngredientRow();
-      }
-
-      document.getElementById("dish-editor-card").scrollIntoView({ behavior: "smooth", block: "start" });
-      showToast(`Editing "${dish.name}". Update details and click "Update Dish Recipe".`, "info");
-    }
-
-    function cancelEditDish() {
-      document.getElementById("editing-dish-id").value = "";
-      document.getElementById("dish-form-title").textContent = "Add New Dish Recipe";
-      document.getElementById("editing-dish-badge").classList.add("hidden");
-      document.getElementById("cancel-edit-dish-btn").classList.add("hidden");
-      document.getElementById("cancel-edit-dish-btn-bottom").classList.add("hidden");
-      document.getElementById("save-dish-submit-btn").textContent = "Save Dish to Calculator";
-
-      document.getElementById("new-dish-name").value = "";
-      document.getElementById("new-dish-mode").value = "Deg";
-      document.getElementById("new-dish-yield").value = "";
-      document.getElementById("new-dish-unit").value = "Rotis";
-      document.getElementById("new-dish-divisor").value = "900";
-      applyBatchModePreset();
-
-      const container = document.getElementById("new-dish-ingredients-container");
-      container.innerHTML = "";
-      addNewIngredientRow();
-      addNewIngredientRow();
-      addNewIngredientRow();
-    }
-
-    function deleteDish(dishId) {
-      const dish = appState.dishes.find(d => d.id === dishId);
-      if (!dish) return;
-
-      openConfirm(
-        "Delete Dish",
-        `Are you sure you want to delete "${dish.label || dish.name}" and all of its recipe ingredients?`,
-        () => {
-          appState.dishes = appState.dishes.filter(d => d.id !== dishId);
-          appState.recipes = appState.recipes.filter(r => r.food.toLowerCase() !== dish.name.toLowerCase());
-          if (document.getElementById("editing-dish-id").value === dishId) {
-            cancelEditDish();
-          }
-          saveState();
-          renderAll();
-          showToast(`Deleted "${dish.label || dish.name}".`, "info");
-        }
-      );
-    }
-
-    function renderSavedDishesList() {
-      const container = document.getElementById("saved-dishes-list-container");
-      const badge = document.getElementById("saved-dishes-count-badge");
-      badge.textContent = `${appState.dishes.length} ${appState.dishes.length === 1 ? "Dish" : "Dishes"}`;
-
-      if (appState.dishes.length === 0) {
-        container.innerHTML = `
-          <div class="p-6 text-center text-xs sm:text-sm text-slate-400">
-            No saved dishes yet. Use the form above to add your first dish.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = appState.dishes.map(dish => {
-        const ingCount = appState.recipes.filter(r => r.food.toLowerCase() === dish.name.toLowerCase()).length;
-        const denom = Number(dish.batchDenom) || 1;
-        const modeLabel = dish.mode || (denom > 1 ? "Custom" : (dish.unitLabel || "Deg"));
-        const details = [
-          `Mode: ${modeLabel}`,
-          denom > 1 ? `Divisor: ${denom} ${dish.unitLabel}` : null,
-          dish.yieldPerUnit ? `Servings/Batch: ${dish.yieldPerUnit}` : null,
-          `${ingCount} ${ingCount === 1 ? "Ingredient" : "Ingredients"}`
-        ].filter(Boolean).join(" • ");
-
-        return `
-          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
-            <div>
-              <div class="font-bold text-sm text-slate-900">${escapeHtml(dish.label || dish.name)}</div>
-              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(details)}</div>
-            </div>
-            <div class="flex items-center gap-2 self-start sm:self-auto">
-              <button type="button" onclick="editDish('${escapeHtml(dish.id)}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer">
-                Edit
-              </button>
-              <button type="button" onclick="deleteDish('${escapeHtml(dish.id)}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
-                Delete
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function saveNewDish() {
-      const name = document.getElementById("new-dish-name").value.trim();
-      if (!name) {
-        showToast("Please enter a Dish Name.", "error");
-        return;
-      }
-
-      const editingId = document.getElementById("editing-dish-id").value;
-      const editingIndex = editingId ? appState.dishes.findIndex(d => d.id === editingId) : -1;
-      const duplicateIndex = appState.dishes.findIndex(
-        (d, idx) => idx !== editingIndex && d.name.toLowerCase() === name.toLowerCase()
-      );
-
-      if (duplicateIndex !== -1) {
-        showToast(`A dish named "${name}" already exists. Click Edit on that dish to modify it.`, "error");
-        return;
-      }
-
-      const mode = document.getElementById("new-dish-mode").value;
-      const isCustom = mode === "Custom";
-      const batchDenom = isCustom ? Math.max(1, parseFloat(document.getElementById("new-dish-divisor").value) || 1) : 1;
-      const unitLabel = isCustom ? (document.getElementById("new-dish-unit").value.trim() || "Batch") : mode;
-      const yieldVal = Math.max(0, parseFloat(document.getElementById("new-dish-yield").value) || 0) || null;
-
-      const rows = document.querySelectorAll("#new-dish-ingredients-container .new-ing-row");
-      const newRecipeRows = [];
-
-      rows.forEach(r => {
-        const item = r.querySelector(".ing-item").value.trim();
-        const kind = normalizeKind(r.querySelector(".ing-kind").value, item);
-        const qty = parseFloat(r.querySelector(".ing-qty").value) || 0;
-        const unit = r.querySelector(".ing-unit").value;
-
-        if (item && qty > 0) {
-          newRecipeRows.push({
-            id: Date.now() + Math.floor(Math.random() * 100000),
-            item,
-            food: name,
-            unit,
-            qty,
-            batchDenom,
-            kind
-          });
-          if (!appState.masterItems.some(m => m.toLowerCase() === item.toLowerCase())) {
-            appState.masterItems.push(item);
-            appState.masterItems.sort((a, b) => a.localeCompare(b));
-          }
-        }
-      });
-
-      if (newRecipeRows.length === 0) {
-        showToast("Add at least 1 ingredient with quantity > 0.", "error");
-        return;
-      }
-
-      const noteText = isCustom
-        ? `Custom Batch / ${batchDenom} ${unitLabel}${yieldVal ? ` (${yieldVal} servings)` : ""}`
-        : `${mode}${yieldVal ? ` (~${yieldVal} servings)` : ""}`;
-
-      if (editingIndex !== -1) {
-        const oldDish = appState.dishes[editingIndex];
-        appState.recipes = appState.recipes.filter(r => r.food.toLowerCase() !== oldDish.name.toLowerCase());
-        appState.dishes[editingIndex] = {
-          ...oldDish,
-          name,
-          label: name,
-          mode,
-          batchDenom,
-          yieldPerUnit: yieldVal,
-          unitLabel,
-          note: noteText
-        };
-      } else {
-        const startQty = isCustom ? batchDenom : 1;
-        appState.dishes.push({
-          id: "dish_" + Date.now(),
-          name,
-          label: name,
-          mode,
-          qty: startQty,
-          defaultQty: startQty,
-          batchDenom,
-          yieldPerUnit: yieldVal,
-          unitLabel,
-          note: noteText
-        });
-      }
-
-      appState.recipes.push(...newRecipeRows);
-      saveState();
-      cancelEditDish();
-      renderAll();
-
-      if (editingIndex !== -1) {
-        showToast(`Dish "${name}" updated!`, "success");
-      } else {
-        switchTab("calculator");
-        showToast(`Dish "${name}" added to calculator!`, "success");
-      }
-    }
-
-    function appendIngredientToDish() {
-      const dishName = document.getElementById("append-dish-select").value;
-      const item = document.getElementById("append-item-input").value.trim();
-      const kind = normalizeKind(document.getElementById("append-kind-select").value, item);
-      const unit = document.getElementById("append-unit-select").value;
-      const qty = parseFloat(document.getElementById("append-qty-input").value) || 0;
-
-      if (!dishName || !item || qty <= 0) {
-        showToast("Select a dish, enter item name, and enter a valid quantity.", "error");
-        return;
-      }
-
-      const dishObj = appState.dishes.find(d => d.name === dishName);
-      const batchDenom = dishObj ? (Number(dishObj.batchDenom) || 1) : 1;
-
-      appState.recipes.push({
-        id: Date.now() + Math.floor(Math.random() * 100000),
-        item,
-        food: dishName,
-        unit,
-        qty,
-        batchDenom,
-        kind
-      });
-
-      if (!appState.masterItems.some(m => m.toLowerCase() === item.toLowerCase())) {
-        appState.masterItems.push(item);
-        appState.masterItems.sort((a, b) => a.localeCompare(b));
-      }
-
-      document.getElementById("append-item-input").value = "";
-      document.getElementById("append-qty-input").value = "";
-      saveState();
-      renderAll();
-      showToast(`Added ${item} (${kind}) to ${dishName}.`, "success");
-    }
-
-    function renameItemSpelling() {
-      const oldName = document.getElementById("rename-old-item-select").value;
-      const newName = document.getElementById("rename-new-item-input").value.trim();
-
-      if (!oldName || !newName) {
-        showToast("Select an existing item and enter the corrected spelling.", "error");
-        return;
-      }
-      if (oldName === newName) {
-        showToast("Old and new item names are identical.", "info");
-        return;
-      }
-
-      // Update all recipe rows matching oldName
-      appState.recipes.forEach(r => {
-        if (r.item === oldName) {
-          r.item = newName;
-        }
-      });
-
-      // Update Master items list cleanly without duplicates
-      const updatedMaster = appState.masterItems
-        .map(m => (m === oldName ? newName : m))
-        .filter((val, idx, arr) => arr.indexOf(val) === idx)
-        .sort((a, b) => a.localeCompare(b));
-      if (!updatedMaster.includes(newName)) {
-        updatedMaster.push(newName);
-        updatedMaster.sort((a, b) => a.localeCompare(b));
-      }
-      appState.masterItems = updatedMaster;
-
-      document.getElementById("rename-new-item-input").value = "";
-      saveState();
-      renderAll();
-      showToast(`Updated spelling "${oldName}" → "${newName}" everywhere!`, "success");
-    }
-
-    function addMasterItem() {
-      const item = document.getElementById("master-new-item").value.trim();
-      const kind = document.getElementById("master-new-kind").value;
-      if (!item) {
-        showToast("Enter a master item name.", "error");
-        return;
-      }
-      if (kind === "GARAM_MASALA") {
-        DEFAULT_GARAM_MASALA_ITEMS.add(item);
-      } else if (kind === "PISA") {
-        DEFAULT_PISA_ITEMS.add(item);
-      }
-      if (!appState.masterItems.some(m => m.toLowerCase() === item.toLowerCase())) {
-        appState.masterItems.push(item);
-        appState.masterItems.sort((a, b) => a.localeCompare(b));
-      }
-      document.getElementById("master-new-item").value = "";
-      saveState();
-      renderAll();
-      showToast(`Added "${item}" (${kind}) to Master list.`, "success");
-    }
-
-    function addMasterUnit() {
-      const unit = document.getElementById("master-new-unit").value.trim();
-      if (!unit) return;
-      if (!appState.masterUnits.includes(unit)) {
-        appState.masterUnits.push(unit);
-      }
-      document.getElementById("master-new-unit").value = "";
-      saveState();
-      populateDropdowns();
-      renderMasterSection();
-      showToast(`Added unit "${unit}".`, "success");
-    }
-
-    function renderMasterSection() {
-      document.getElementById("master-units-count").textContent = appState.masterUnits.length;
-      document.getElementById("master-units-list").innerHTML = appState.masterUnits
-        .map(u => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#e2e8f0] text-xs font-medium text-slate-700">${escapeHtml(u)}</span>`)
-        .join("");
-
-      const q = document.getElementById("master-search-box").value.trim().toLowerCase();
-      const list = appState.masterItems.filter(i => i.toLowerCase().includes(q));
-      document.getElementById("master-total-count").textContent = appState.masterItems.length;
-
-      document.getElementById("master-items-preview").innerHTML = list.map(item => {
-        const kind = classifyThreeWayKind(item);
-        return `
-          <div class="px-3 py-1.5 flex justify-between items-center hover:bg-slate-50 gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="font-medium text-slate-800 truncate">${escapeHtml(item)}</span>
-              ${renderKindPill(kind)}
-            </div>
-            <button type="button" onclick="deleteMasterItem('${escapeHtml(item).replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer" title="Delete from Master">×</button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function deleteMasterItem(itemName) {
-      openConfirm("Delete Master Item", `Remove "${itemName}" from the Master Items list?`, () => {
-        appState.masterItems = appState.masterItems.filter(m => m !== itemName);
-        saveState();
-        populateDropdowns();
-        renderMasterSection();
-        showToast(`Removed "${itemName}" from Master list.`, "info");
-      });
-    }
-
-    // =========================================================================
-    // 8. SHARING, EXPORT, TABS & HELPERS
-    // =========================================================================
-    function resetAllToZero() {
-      appState.dishes.forEach(d => {
-        d.qty = 0;
-      });
-      saveState();
-      renderAll();
-      showToast("All dish quantities reset to 0.", "info");
-    }
-
-    function shareEstimateLink() {
-      const quantitiesMap = {};
-      appState.dishes.forEach(d => {
-        quantitiesMap[d.name] = Number(d.qty) || 0;
-      });
-
-      const payload = {
-        q: quantitiesMap,
-        customDishes: appState.dishes,
-        customRecipes: appState.recipes
-      };
-
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const shareUrl = `${window.location.origin}${window.location.pathname}?est=${encoded}`;
-
-      try {
-        window.history.replaceState(null, "", `?est=${encoded}`);
-      } catch (e) {
-        // Ignore history restrictions in sandboxed previews
-      }
-      copyTextToClipboard(shareUrl, "Shareable link copied! Anyone opening it gets this exact estimate.");
-    }
-
     function exportCSV() {
       const { pisiList, rawList } = getConsolidatedGroups();
-      const rows = [
-        ["Langar Food Estimator — Consolidated Estimate"],
-        ["Section", "Item Name", "Total Quantity", "Unit", "Used In Dishes"]
-      ];
+      if (pisiList.length === 0 && rawList.length === 0) {
+        showToast("No active items to export.", "error");
+        return;
+      }
+      const rows = [["Category", "Item Name", "Total Required", "Unit", "Used In Dishes"]];
 
       pisiList.forEach(p => {
         rows.push(["PISI HUI / PISWANE WALI", p.item, Math.round(p.totalQty * 1000) / 1000, p.unit, [...p.dishes].join(" | ")]);
