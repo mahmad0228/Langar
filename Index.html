@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Langar Food Estimator</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f7f8fa;
+      color: #0f172a;
+    }
+    /* Custom scrollbar for clean tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Print Styling for Store / Bazar Slips */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Message Box (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confirmation Modal (Replaces confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#e2e8f0]">
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mt-2">Are you sure?</p>
+      <div class="flex justify-end gap-3 mt-6">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-[#0f5132] text-white shadow-md sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="bg-amber-400 text-[#0f5132] p-2 rounded-xl font-extrabold shadow-xs flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11h18"/><path d="M5 11v4a7 7 0 0 0 14 0v-4"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><path d="M12 3v1"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Langar Food Estimator</h1>
+            <p class="text-xs text-emerald-100">Deg, Patila & Roti Batch Calculator • Raw, Pisa & Garam Masala</p>
+          </div>
+        </div>
+
+        <!-- Global Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="resetAllToZero()" class="inline-flex items-center gap-1 bg-rose-950/60 hover:bg-rose-900 text-rose-100 font-medium text-xs sm:text-sm px-2.5 py-2 rounded-xl border border-rose-700/60 transition cursor-pointer">
+            Reset 0
+          </button>
+          <button onclick="shareEstimateLink()" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-[#0f5132] font-semibold text-xs sm:text-sm px-3 py-2 rounded-xl transition shadow-xs cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share Link
+          </button>
+          <button onclick="window.print()" class="inline-flex items-center gap-1.5 bg-emerald-950/50 hover:bg-emerald-950/70 text-white font-medium text-xs sm:text-sm px-3 py-2 rounded-xl border border-emerald-700/70 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print Slip
+          </button>
+          <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 bg-emerald-950/50 hover:bg-emerald-950/70 text-white font-medium text-xs sm:text-sm px-3 py-2 rounded-xl border border-emerald-700/70 transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Navigation Tabs (Strictly 4 Tabs) -->
+      <nav class="flex gap-1 overflow-x-auto pb-0 pt-1 border-t border-emerald-800/80">
+        <button id="tab-btn-calculator" onclick="switchTab('calculator')" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-amber-400 text-amber-300 bg-emerald-950/40 whitespace-nowrap transition cursor-pointer">
+          1. Estimate Calculator
+        </button>
+        <button id="tab-btn-summary" onclick="switchTab('summary')" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap transition cursor-pointer">
+          2. Consolidated List
+        </button>
+        <button id="tab-btn-masala" onclick="switchTab('masala')" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap transition cursor-pointer">
+          3. Garam Masala Blender
+        </button>
+        <button id="tab-btn-manage" onclick="switchTab('manage')" class="tab-btn px-4 py-2.5 text-sm font-semibold rounded-t-xl border-b-2 border-transparent text-emerald-100 hover:text-white whitespace-nowrap transition cursor-pointer">
+          4. Add Dish & Master
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Print-Only Header -->
+  <div class="hidden print-only px-6 pt-4 pb-2 border-b-2 border-slate-800 mb-4">
+    <div class="flex justify-between items-end">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Langar Food Estimator</h1>
+        <p id="print-active-dishes" class="text-xs text-slate-700 mt-1"></p>
+      </div>
+      <div class="text-right text-xs text-slate-600">
+        <p>Generated on <strong id="print-date"></strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: ESTIMATE CALCULATOR (MAIN DASHBOARD)                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-calculator" class="space-y-6">
+      <!-- Dish Quantity Cards Section -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Dishes & Batch Quantities</h2>
+            <p class="text-xs text-slate-500">Enter Deg / Patila count (or Roti count for Tandoor / Machine). Set to <strong>0</strong> to exclude a dish.</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-medium">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-[#0f5132]">
+              Active Dishes: <strong id="active-dish-count">0</strong>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              Est. Servings: <strong id="total-est-servings">0</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Dish Cards Grid -->
+        <div id="dish-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+          <!-- Dynamically populated by JS -->
+        </div>
+      </div>
+
+      <!-- Recipe Breakdown Table Section -->
+      <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden print-shadow-none">
+        <div class="p-4 sm:p-5 border-b border-[#e2e8f0] bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Dish-Wise Recipe Breakdown</h2>
+            <p class="text-xs text-slate-500">Base quantities are strictly locked per recipe. Adjust dish quantities above to recalculate.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Search Input -->
+            <input type="text" id="filter-search" oninput="renderRecipeTable()" placeholder="Search item or dish..." class="rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-xs sm:text-sm w-full sm:w-48 focus:border-[#0f5132] focus:outline-hidden" />
+            <!-- Dish Filter -->
+            <select id="filter-dish" onchange="renderRecipeTable()" class="rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:border-[#0f5132] focus:outline-hidden">
+              <option value="ALL">All Active Dishes</option>
+            </select>
+            <!-- Kind Filter (Pisa vs Garam Masala vs Raw) -->
+            <select id="filter-kind" onchange="renderRecipeTable()" class="rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 focus:border-[#0f5132] focus:outline-hidden">
+              <option value="ALL">All Types</option>
+              <option value="GARAM_MASALA">Garam Masala Only</option>
+              <option value="PISA">Pisa / Piswane Wala Only</option>
+              <option value="RAW">Raw / Baaki Saaman Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase tracking-wider border-b border-[#e2e8f0]">
+                <th class="py-3 px-4">Item Name</th>
+                <th class="py-3 px-4">Dish (Food Name)</th>
+                <th class="py-3 px-4">Unit</th>
+                <th class="py-3 px-4 text-right">Base Qty</th>
+                <th class="py-3 px-4 text-right bg-emerald-50/70 text-[#0f5132]">Total Required</th>
+                <th class="py-3 px-3 text-center no-print">Action</th>
+              </tr>
+            </thead>
+            <tbody id="recipe-table-body" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: CONSOLIDATED LIST (PISI HUI VS BAAKI SAAMAN / RAW)             -->
+    <!-- ===================================================================== -->
+    <section id="tab-summary" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Consolidated List (Pisi Hui & Baaki Saaman)</h2>
+          <p class="text-xs text-slate-500">Combines duplicate items across active dishes (qty &gt; 0) into Pisi Hui / Piswane Wali Cheezein and Baaki Saaman / Raw Items.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="summary-kind-filter" onchange="renderSummaryTab()" class="rounded-xl border border-[#e2e8f0] bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-700 focus:border-[#0f5132] focus:outline-hidden">
+            <option value="ALL">All (Pisi Hui + Baaki Saaman)</option>
+            <option value="PISI">Pisi Hui Only</option>
+            <option value="RAW">Baaki Saaman Only</option>
+          </select>
+          <button onclick="copyWhatsAppSummary()" class="inline-flex items-center gap-1.5 bg-[#0f5132] hover:bg-emerald-900 text-white font-semibold text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs transition cursor-pointer">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy for WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Distinct Consolidated Tables -->
+      <div id="summary-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Table 1: PISI HUI / PISWANE WALI CHEEZEIN -->
+        <div id="pisi-summary-card" class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden print-shadow-none">
+          <div class="bg-[#0f5132] text-white px-5 py-3.5 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">PISI HUI / PISWANE WALI CHEEZEIN</h3>
+              <p class="text-xs text-emerald-100">Haldi, Namak, Tata Namak, Surkh Mirch, Dhaniya Powder, Khushk Dhaniya, Degi Mirch & Garam Masala</p>
+            </div>
+            <span id="pisi-items-count" class="bg-emerald-950/60 text-white text-xs font-bold px-2.5 py-1 rounded-full">0 Items</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase border-b border-[#e2e8f0]">
+                  <th class="py-2.5 px-4">#</th>
+                  <th class="py-2.5 px-4">Item Name</th>
+                  <th class="py-2.5 px-4">Used In</th>
+                  <th class="py-2.5 px-4 text-right">Total Qty</th>
+                </tr>
+              </thead>
+              <tbody id="pisi-summary-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Table 2: BAAKI SAAMAN / RAW ITEMS -->
+        <div id="raw-summary-card" class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden print-shadow-none">
+          <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base">BAAKI SAAMAN / RAW ITEMS</h3>
+              <p class="text-xs text-slate-300">Ration, Sabzi, Dairy, Oil/Ghee, Paani & All Remaining Raw Items</p>
+            </div>
+            <span id="raw-items-count" class="bg-slate-900 text-white text-xs font-bold px-2.5 py-1 rounded-full">0 Items</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase border-b border-[#e2e8f0]">
+                  <th class="py-2.5 px-4">#</th>
+                  <th class="py-2.5 px-4">Item Name</th>
+                  <th class="py-2.5 px-4">Used In</th>
+                  <th class="py-2.5 px-4 text-right">Total Qty</th>
+                </tr>
+              </thead>
+              <tbody id="raw-summary-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: GARAM MASALA BLENDER (STRICTLY LOCKED / READ-ONLY DISPLAY)      -->
+    <!-- ===================================================================== -->
+    <section id="tab-masala" class="hidden space-y-6">
+      <!-- Locked Banner -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Garam Masala Blender & Pisa Hua Saaman</h2>
+          <p class="text-xs text-slate-500">Strictly driven by active dish quantities entered on the <strong>Estimate Calculator</strong> tab. No manual editing allowed here.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 bg-slate-100 border border-[#e2e8f0] text-slate-700 text-xs font-bold px-3 py-1.5 rounded-full self-start sm:self-auto">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-[#0f5132]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Locked • Calculator Linked
+        </span>
+      </div>
+
+      <!-- Main Split Layout: Left = Separate Garam Masala Table Per Active Dish | Right = Pisa Hua Saaman -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Separate Item-Wise Garam Masala Table + Companion Pisa Hua Saaman For EACH Active Dish -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">Active Dishes — Garam Masala & Pisa Hua Saaman</h3>
+            <span id="masala-active-dishes-badge" class="bg-emerald-100 text-[#0f5132] text-xs font-bold px-2.5 py-1 rounded-full">0 Dishes</span>
+          </div>
+          <div id="dish-wise-masala-tables" class="space-y-4">
+            <!-- Dynamically populated with one separate breakdown per active dish -->
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Consolidated Pisa Hua Saaman (Other Ground / Grinding Items) -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">Pisa Hua Saaman (Other Grinding Items)</h3>
+            <span id="pisa-blender-count-badge" class="bg-amber-100 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full">0 Items</span>
+          </div>
+
+          <!-- Consolidated Pisa Hua Saaman Table -->
+          <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-[#0f5132] text-white px-5 py-3.5">
+              <h4 class="font-bold text-sm">Consolidated Pisa Hua Saaman (Active Dishes)</h4>
+              <p class="text-xs text-emerald-100 mt-0.5">Haldi, Namak, Tata Namak, Surkh Mirch, Dhaniya Powder, Khushk Dhaniya, Degi Mirch, etc.</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase border-b border-[#e2e8f0]">
+                    <th class="py-2.5 px-4">Item Name</th>
+                    <th class="py-2.5 px-3">Dishes</th>
+                    <th class="py-2.5 px-4 text-right bg-emerald-50/70 text-[#0f5132]">Required Qty</th>
+                  </tr>
+                </thead>
+                <tbody id="pisa-blender-consolidated-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: ADD DISH & MASTER LISTS                                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-manage" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Create / Edit Dish + Add Ingredient to Existing Dish -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Create / Edit Dish Recipe -->
+          <div id="dish-editor-card" class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h2 id="dish-form-title" class="text-lg font-bold text-slate-900">Add New Dish Recipe</h2>
+                  <span id="editing-dish-badge" class="hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">Editing Mode</span>
+                </div>
+                <p class="text-xs text-slate-500">Choose <strong>Deg</strong>, <strong>Patila</strong>, or <strong>Custom</strong> batch mode, set <strong>Servings per Batch</strong>, and mark each row as <strong>RAW</strong>, <strong>PISA</strong>, or <strong>GARAM_MASALA</strong>.</p>
+              </div>
+              <button type="button" id="cancel-edit-dish-btn" onclick="cancelEditDish()" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-[#e2e8f0] transition cursor-pointer">
+                Cancel Edit
+              </button>
+            </div>
+
+            <input type="hidden" id="editing-dish-id" value="" />
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Dish Name *</label>
+                <input type="text" id="new-dish-name" placeholder="e.g., Salan / Daal / Tandoori Roti" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm focus:border-[#0f5132] focus:outline-hidden" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Batch Formula Mode</label>
+                <select id="new-dish-mode" onchange="applyBatchModePreset()" class="w-full rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm font-medium focus:border-[#0f5132] focus:outline-hidden">
+                  <option value="Deg">Deg</option>
+                  <option value="Patila">Patila</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Servings per Batch (Optional)</label>
+                <input type="number" min="0" step="any" id="new-dish-yield" placeholder="e.g., 200 or 500" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm focus:border-[#0f5132] focus:outline-hidden" />
+              </div>
+              <div id="new-dish-custom-box" class="hidden grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Custom Unit Label</label>
+                  <input type="text" id="new-dish-unit" value="Rotis" placeholder="e.g., Rotis / Batch" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm focus:border-[#0f5132] focus:outline-hidden" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Batch Divisor (Qty)</label>
+                  <input type="number" id="new-dish-divisor" value="900" min="1" placeholder="e.g., 900 or 1300" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm focus:border-[#0f5132] focus:outline-hidden" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Ingredient Builder Rows -->
+            <div class="border-t border-[#e2e8f0] pt-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold uppercase text-slate-600">Dish Ingredients (RAW / PISA / GARAM_MASALA)</span>
+                <button type="button" onclick="addNewIngredientRow()" class="text-xs font-semibold text-[#0f5132] hover:bg-emerald-100 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 cursor-pointer">
+                  + Add Row
+                </button>
+              </div>
+              <div id="new-dish-ingredients-container" class="space-y-2"></div>
+            </div>
+
+            <div class="mt-5 flex justify-end gap-2">
+              <button type="button" id="cancel-edit-dish-btn-bottom" onclick="cancelEditDish()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm px-4 py-2.5 rounded-xl transition cursor-pointer">
+                Cancel
+              </button>
+              <button id="save-dish-submit-btn" onclick="saveNewDish()" class="bg-[#0f5132] hover:bg-emerald-900 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+                Save Dish to Calculator
+              </button>
+            </div>
+          </div>
+
+          <!-- Manage Saved Dishes (Edit / Delete) -->
+          <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden">
+            <div class="p-5 border-b border-[#e2e8f0] flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Manage Saved Dishes (Edit / Delete)</h2>
+                <p class="text-xs text-slate-500">Edit any dish recipe, batch mode, or ingredients, or delete dishes you no longer need.</p>
+              </div>
+              <span id="saved-dishes-count-badge" class="bg-emerald-100 text-[#0f5132] text-xs font-bold px-2.5 py-1 rounded-full">0 Dishes</span>
+            </div>
+            <div id="saved-dishes-list-container" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Append Ingredient to Existing Dish -->
+          <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] p-5">
+            <h2 class="text-base font-bold text-slate-900">Add Ingredient to Existing Dish</h2>
+            <p class="text-xs text-slate-500 mb-4">Append an ingredient line with explicit <strong>RAW</strong>, <strong>PISA</strong>, or <strong>GARAM_MASALA</strong> type to any dish.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dish</label>
+                <select id="append-dish-select" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Item Name</label>
+                <input list="master-items-datalist" id="append-item-input" placeholder="Search master item..." class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+                <select id="append-kind-select" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-xs font-semibold">
+                  <option value="RAW">RAW</option>
+                  <option value="PISA">PISA</option>
+                  <option value="GARAM_MASALA">GARAM_MASALA</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Unit</label>
+                <select id="append-unit-select" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm"></select>
+              </div>
+              <div class="lg:col-span-2">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Base Qty</label>
+                <input type="number" step="0.001" id="append-qty-input" placeholder="e.g., 0.5" class="w-full rounded-xl border border-[#e2e8f0] px-3 py-2 text-sm" />
+              </div>
+              <div class="lg:col-span-4">
+                <button onclick="appendIngredientToDish()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm py-2 px-4 rounded-xl transition cursor-pointer">
+                  Add Ingredient to Dish
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Update/Rename Item Spelling + Master Items & Units -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Update / Rename Item Spelling Across Master & All Recipes -->
+          <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] p-5">
+            <h2 class="text-base font-bold text-slate-900">Update / Fix Item Spelling</h2>
+            <p class="text-xs text-slate-500 mb-4">Rename an item spelling once to update it across the Master list and every existing dish recipe automatically.</p>
+            <div class="space-y-3 bg-amber-50/50 p-3.5 rounded-xl border border-amber-200/80">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Select Existing Item</label>
+                <select id="rename-old-item-select" class="w-full rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm font-medium"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Corrected Spelling</label>
+                <input type="text" id="rename-new-item-input" placeholder="e.g., Degi Mirch / Surkh Mirch / Ilichi" class="w-full rounded-xl border border-[#e2e8f0] bg-white px-3 py-2 text-sm" />
+              </div>
+              <button onclick="renameItemSpelling()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm py-2 px-4 rounded-xl transition cursor-pointer">
+                Update Spelling Everywhere
+              </button>
+            </div>
+          </div>
+
+          <!-- Master Items & Units -->
+          <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] p-5">
+            <h2 class="text-base font-bold text-slate-900">Master Items & Units</h2>
+            <p class="text-xs text-slate-500 mb-4">Add standardized items or units with their default classification.</p>
+
+            <div class="space-y-3 bg-slate-50 p-3.5 rounded-xl border border-[#e2e8f0] mb-4">
+              <div class="grid grid-cols-3 gap-2">
+                <div class="col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">New Master Item</label>
+                  <input type="text" id="master-new-item" placeholder="e.g., Degi Mirch" class="w-full rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+                  <select id="master-new-kind" class="w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs font-semibold">
+                    <option value="RAW">RAW</option>
+                    <option value="PISA">PISA</option>
+                    <option value="GARAM_MASALA">GARAM_MASALA</option>
+                  </select>
+                </div>
+              </div>
+              <button onclick="addMasterItem()" class="w-full bg-[#0f5132] hover:bg-emerald-900 text-white text-xs font-semibold py-2 rounded-lg transition cursor-pointer">
+                + Add Item to Master
+              </button>
+            </div>
+
+            <div class="flex gap-2 mb-4">
+              <input type="text" id="master-new-unit" placeholder="Add new unit (e.g., Packet)..." class="flex-1 rounded-xl border border-[#e2e8f0] px-3 py-2 text-xs sm:text-sm" />
+              <button onclick="addMasterUnit()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-xl cursor-pointer">Add Unit</button>
+            </div>
+
+            <div class="mb-3">
+              <span class="block text-xs font-bold text-slate-600 mb-1.5">Master Units (<span id="master-units-count">0</span>)</span>
+              <div id="master-units-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-bold text-slate-600">Master Items (<span id="master-total-count">0</span>)</span>
+                <input type="text" id="master-search-box" oninput="renderMasterSection()" placeholder="Filter items..." class="rounded-lg border border-[#e2e8f0] px-2.5 py-1 text-xs w-40" />
+              </div>
+              <div id="master-items-preview" class="max-h-52 overflow-y-auto border border-[#e2e8f0] rounded-xl divide-y divide-slate-100 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Shared Datalist for Master Items -->
+  <datalist id="master-items-datalist"></datalist>
+
+  <script>
+    // =========================================================================
+    // 1. PRE-LOADED DISHES, MASTER DATA & 134 RECIPE ROWS
+    // =========================================================================
+
+    // Explicit default 3-way classification: "RAW" | "PISA" | "GARAM_MASALA"
+    const DEFAULT_GARAM_MASALA_ITEMS = new Set([
+      "Garam Masala MDH", "Garam Masala Daal", "Garam Masala Salan",
+      "Zira Kala", "Zira Safed", "Zira Safed Sabat", "Kali Mirch Pisi",
+      "Dal Chini", "Badi Ilichi", "Long", "Jaifal", "Javitri"
+    ]);
+
+    const DEFAULT_PISA_ITEMS = new Set([
+      "Haldi", "Namak", "Tata Namak", "Surkh Mirch", "Laal Mirch",
+      "Dhaniya Powder", "Khushk Dhaniya", "Degi Mirch", "Degchi Mirch"
+    ]);
+
+    const DEFAULT_MASTER_ITEMS = [
+      "Aalo", "Aata", "Adrak", "Ajwain", "Akhrot", "Aloo Bukhara", "Amchur", "Arbi",
+      "Badi Ilichi", "Badam", "Baingan", "Baking Powder", "Band Gobhi", "Besan", "Bhindi",
+      "Biryani Masala", "Bread", "Butter", "Chai Patti", "Chana Daal", "Chana Kabuli",
+      "Chana Kala", "Chaat Masala", "Chawal Basmati Pona", "Chawal Basmati Sabut",
+      "Chawal Basmati Tukda", "Chawal Sela", "Chicken", "Chini", "Choti Ilichi",
+      "Chukandar", "Corn Flour", "Cream", "Custard Powder", "Daal Masoor", "Dahi",
+      "Dal Chini", "Dalda Ghee", "Degchi Mirch", "Degi Mirch", "Desi Ghee",
+      "Dhaniya Powder", "Dhaniya Sabz", "Doodh", "Elaichi Dana", "Food Color", "Gajar",
+      "Garam Masala Daal", "Garam Masala MDH", "Garam Masala Salan", "Ghee",
+      "Gheeya / Lauki", "Gobhi Phool", "Gola", "Gosht", "Gosht Bada", "Gosht Bakra",
+      "Gud", "Haldi", "Hara Dhaniya", "Hari Mirch", "Imli", "Jaifal", "Javitri",
+      "Kabli Chana", "Kaju", "Kali Mirch Pisi", "Kali Mirch Sabat", "Kalonji", "Karela",
+      "Kasuri Methi", "Kewra Water", "Khas Khas", "Kheera", "Khoya / Mawa",
+      "Khushk Dhaniya", "Kishmish", "Laal Mirch", "Lahsan", "Lassan", "Limbu", "Lobhiya",
+      "Long", "Maash Daal Dhuli", "Macaroni", "Magaz", "Maida", "Makhana",
+      "Malka Masoor", "Masoor Daal", "Matar", "Meetha Soda", "Methi Dana", "Methi Sabz",
+      "Milk", "Milk Powder", "Moong Dhuli", "Moong Sabat", "Mooli", "Mutton", "Namak",
+      "Nariyal Burada", "Oil Mustard", "Oil Refind", "Paani", "Palak", "Paneer",
+      "Papad", "Pista", "Pudina", "Pyaaz", "Rai", "Rajma", "Rusk", "Sabat Mash",
+      "Sabat Masoor", "Sabudana", "Sabut Masar", "Sabut Mash", "Sem Phali", "Sewai",
+      "Shimla Mirch", "Soda", "Sounf", "Soya Badi", "Soya Sauce", "Suji", "Surkh Mirch",
+      "Tamatar", "Tata Namak", "Tez Patta", "Tinda", "Tomato Ketchup", "Urad Dhuli",
+      "Vinegar", "Zira Kala", "Zira Safed", "Zira Safed Sabat"
+    ];
+
+    const DEFAULT_MASTER_UNITS = [
+      "Kg", "L", "Pkt", "Bottle", "Piece", "Than", "Dozzen", "Trey",
+      "Kiraya", "Yomiya", "Meter", "Feet", "Box", "Km", "Full Day",
+      "Half Day", "Maroota", "Redi", "Trali"
+    ];
+
+    // Start completely empty with 0 dishes so user adds their own dishes from scratch
+    const DEFAULT_DISHES = [];
+    const RAW_RECIPE_TUPLES = [];
+
+    // Returns "RAW" | "PISA" | "GARAM_MASALA"
+    function classifyThreeWayKind(itemName) {
+      if (DEFAULT_GARAM_MASALA_ITEMS.has(itemName)) return "GARAM_MASALA";
+      if (DEFAULT_PISA_ITEMS.has(itemName)) return "PISA";
+      return "RAW";
+    }
+
+    function normalizeKind(kind, itemName) {
+      if (kind === "RAW" || kind === "PISA" || kind === "GARAM_MASALA") return kind;
+      if (kind === "PISI") return classifyThreeWayKind(itemName) === "GARAM_MASALA" ? "GARAM_MASALA" : "PISA";
+      return classifyThreeWayKind(itemName);
+    }
+
+    function buildDefaultRecipes() {
+      return RAW_RECIPE_TUPLES.map(([item, food, unit, qty, batchDenom], idx) => ({
+        id: idx + 1,
+        item,
+        food,
+        unit,
+        qty,
+        batchDenom,
+        kind: classifyThreeWayKind(item)
+      }));
+    }
+
+    // =========================================================================
+    // 2. STATE & URL QUERY / HASH SHARING
+    // =========================================================================
+    const STORAGE_KEY = "langar_estimator_clean_v4_state";
+
+    let appState = {
+      dishes: [],
+      recipes: [],
+      masterItems: [...DEFAULT_MASTER_ITEMS],
+      masterUnits: [...DEFAULT_MASTER_UNITS]
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.dishes)) appState.dishes = parsed.dishes;
+          if (Array.isArray(parsed.recipes)) {
+            appState.recipes = parsed.recipes.map(r => ({
+              ...r,
+              kind: normalizeKind(r.kind, r.item)
+            }));
+          }
+          if (Array.isArray(parsed.masterItems) && parsed.masterItems.length > 0) appState.masterItems = parsed.masterItems;
+          if (Array.isArray(parsed.masterUnits) && parsed.masterUnits.length > 0) appState.masterUnits = parsed.masterUnits;
+        }
+      } catch (e) {
+        console.warn("Storage read error:", e);
+      }
+
+      // Check URL query parameter (?est=...) or hash (#est=...) for shared links
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let encoded = params.get("est");
+        if (!encoded && window.location.hash) {
+          const hashStr = window.location.hash.replace(/^#/, "");
+          if (hashStr.startsWith("est=")) {
+            encoded = hashStr.slice(4);
+          } else {
+            const hashParams = new URLSearchParams(hashStr);
+            encoded = hashParams.get("est");
+          }
+        }
+        if (encoded) {
+          const jsonStr = decodeURIComponent(escape(atob(encoded)));
+          const payload = JSON.parse(jsonStr);
+
+          if (Array.isArray(payload.customDishes)) {
+            payload.customDishes.forEach(cd => {
+              const existingIdx = appState.dishes.findIndex(d => d.name.toLowerCase() === cd.name.toLowerCase());
+              if (existingIdx === -1) {
+                appState.dishes.push(cd);
+              } else {
+                appState.dishes[existingIdx] = { ...appState.dishes[existingIdx], ...cd };
+              }
+            });
+          }
+          if (Array.isArray(payload.customRecipes)) {
+            const sharedDishNames = new Set((payload.customDishes || []).map(d => d.name.toLowerCase()));
+            if (sharedDishNames.size > 0) {
+              appState.recipes = appState.recipes.filter(r => !sharedDishNames.has(r.food.toLowerCase()));
+            }
+            payload.customRecipes.forEach(cr => {
+              appState.recipes.push({
+                ...cr,
+                kind: normalizeKind(cr.kind, cr.item),
+                id: Date.now() + Math.random()
+              });
+            });
+          }
+          if (payload.q && typeof payload.q === "object") {
+            appState.dishes.forEach(d => {
+              if (payload.q[d.name] !== undefined) {
+                d.qty = Math.max(0, parseFloat(payload.q[d.name]) || 0);
+              }
+            });
+          }
+          saveState();
+          showToast("Shared estimate loaded from link!", "success");
+        }
+      } catch (e) {
+        console.warn("Could not parse shared query parameter:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Storage save error:", e);
+      }
+      updatePrintHeader();
+    }
+
+    // =========================================================================
+    // 3. CALCULATION HELPERS
+    // =========================================================================
+    function getDishMultiplier(dish) {
+      const q = Number(dish.qty) || 0;
+      if (q <= 0) return 0;
+      const denom = Number(dish.batchDenom) || 1;
+      return q / denom;
+    }
+
+    function formatQuantity(val, unit) {
+      const rounded = Math.round(val * 1000) / 1000;
+      if (rounded === 0) return `0 ${unit}`;
+      if ((unit === "Kg" || unit === "L") && rounded < 1) {
+        const subUnit = unit === "Kg" ? "g" : "ml";
+        const subVal = Math.round(rounded * 1000);
+        return `${rounded} ${unit} <span class="text-xs font-normal text-slate-500">(${subVal} ${subUnit})</span>`;
+      }
+      return `${rounded} ${unit}`;
+    }
+
+    function formatPlainQuantity(val, unit) {
+      const rounded = Math.round(val * 1000) / 1000;
+      if ((unit === "Kg" || unit === "L") && rounded > 0 && rounded < 1) {
+        const subUnit = unit === "Kg" ? "g" : "ml";
+        return `${rounded} ${unit} (${Math.round(rounded * 1000)} ${subUnit})`;
+      }
+      return `${rounded} ${unit}`;
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      populateDropdowns();
+      renderDishCards();
+      renderRecipeTable();
+      renderSummaryTab();
+      renderMasalaTab();
+      renderSavedDishesList();
+      renderMasterSection();
+      updatePrintHeader();
+    }
+
+    function populateDropdowns() {
+      const filterDish = document.getElementById("filter-dish");
+      const currentFilter = filterDish.value;
+      filterDish.innerHTML = `<option value="ALL">All Active Dishes</option>` +
+        appState.dishes.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.label || d.name)}</option>`).join("");
+      if ([...filterDish.options].some(o => o.value === currentFilter)) {
+        filterDish.value = currentFilter;
+      }
+
+      const appendDish = document.getElementById("append-dish-select");
+      appendDish.innerHTML = appState.dishes.length === 0
+        ? `<option value="">-- Add a dish first --</option>`
+        : appState.dishes.map(d => `<option value="${escapeHtml(d.name)}">${escapeHtml(d.label || d.name)}</option>`).join("");
+      const appendUnit = document.getElementById("append-unit-select");
+      appendUnit.innerHTML = appState.masterUnits
+        .map(u => `<option value="${escapeHtml(u)}">${escapeHtml(u)}</option>`)
+        .join("");
+
+      const datalist = document.getElementById("master-items-datalist");
+      datalist.innerHTML = appState.masterItems
+        .map(item => `<option value="${escapeHtml(item)}">`)
+        .join("");
+
+      const renameSelect = document.getElementById("rename-old-item-select");
+      const currentRename = renameSelect.value;
+      const allKnownItems = [...new Set([...appState.masterItems, ...appState.recipes.map(r => r.item)])].sort((a, b) => a.localeCompare(b));
+      renameSelect.innerHTML = allKnownItems
+        .map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`)
+        .join("");
+      if (allKnownItems.includes(currentRename)) {
+        renameSelect.value = currentRename;
+      }
+    }
+
+    function renderDishCards() {
+      const grid = document.getElementById("dish-cards-grid");
+      let activeCount = 0;
+      let totalServings = 0;
+
+      if (appState.dishes.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <h3 class="text-base font-bold text-slate-900">No Dishes Added Yet</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-md mx-auto">Start by adding your own dishes (Deg, Patila, or Custom batch formulas) in <strong>4. Add Dish & Master</strong>.</p>
+            <button type="button" onclick="switchTab('manage')" class="mt-4 inline-flex items-center gap-2 bg-[#0f5132] hover:bg-emerald-900 text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-xs transition cursor-pointer">
+              + Add Your First Dish
+            </button>
+          </div>
+        `;
+        document.getElementById("active-dish-count").textContent = "0";
+        document.getElementById("total-est-servings").textContent = "0";
+        return;
+      }
+
+      grid.innerHTML = appState.dishes.map((dish, index) => {
+        const qty = Number(dish.qty) || 0;
+        const isActive = qty > 0;
+        const denom = Number(dish.batchDenom) || 1;
+        const modeBadge = dish.mode || (denom > 1 ? "Custom" : (dish.unitLabel || "Deg"));
+
+        let dishServings = 0;
+        if (isActive) {
+          activeCount++;
+          if (dish.yieldPerUnit) {
+            dishServings = (qty / denom) * dish.yieldPerUnit;
+            totalServings += dishServings;
+          }
+        }
+
+        const step = denom > 1 ? 100 : 1;
+        const metaText = dish.yieldPerUnit
+          ? `~${dish.yieldPerUnit} servings / ${denom > 1 ? denom + " " + dish.unitLabel : modeBadge}`
+          : (denom > 1 ? `Batch Divisor: ${denom} ${dish.unitLabel}` : `Per ${modeBadge}`);
+
+        return `
+          <div class="rounded-2xl p-3.5 border transition-all ${
+            isActive
+              ? "bg-white border-emerald-300 shadow-xs ring-1 ring-emerald-500/20"
+              : "bg-slate-100/70 border-[#e2e8f0] opacity-80"
+          }">
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div>
+                <h3 class="font-bold text-sm text-slate-900 leading-snug">${escapeHtml(dish.label || dish.name)}</h3>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700 border border-[#e2e8f0]">
+                  ${escapeHtml(modeBadge)}
+                </span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                isActive ? "bg-emerald-100 text-[#0f5132]" : "bg-slate-200 text-slate-600"
+              }">
+                ${isActive ? "Active" : "Off"}
+              </span>
+            </div>
+
+            <div class="text-[11px] font-medium text-slate-500 mt-1">
+              ${escapeHtml(metaText)}
+              ${isActive && dishServings > 0 ? `<div class="text-[#0f5132] font-semibold mt-0.5">Total: ~${Math.round(dishServings).toLocaleString()} servings</div>` : ""}
+            </div>
+
+            <div class="flex items-center gap-1.5 mt-3">
+              <button type="button" onclick="adjustDishQty(${index}, -${step})" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base flex items-center justify-center transition cursor-pointer select-none">-</button>
+              <input
+                type="number"
+                min="0"
+                step="any"
+                value="${qty}"
+                onchange="setDishQty(${index}, this.value)"
+                class="flex-1 w-full text-center font-extrabold text-base rounded-xl border ${
+                  isActive ? "border-emerald-300 bg-emerald-50/40 text-[#0f5132]" : "border-[#e2e8f0] bg-white text-slate-600"
+                } py-1.5 px-2 focus:border-[#0f5132] focus:outline-hidden"
+              />
+              <button type="button" onclick="adjustDishQty(${index}, ${step})" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-[#0f5132] font-bold text-base flex items-center justify-center transition cursor-pointer select-none">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("active-dish-count").textContent = activeCount;
+      document.getElementById("total-est-servings").textContent = Math.round(totalServings).toLocaleString();
+    }
+
+    function adjustDishQty(index, delta) {
+      const current = Number(appState.dishes[index].qty) || 0;
+      const next = Math.max(0, Math.round((current + delta) * 1000) / 1000);
+      appState.dishes[index].qty = next;
+      saveState();
+      renderDishCards();
+      renderRecipeTable();
+      renderSummaryTab();
+      renderMasalaTab();
+    }
+
+    function setDishQty(index, val) {
+      const next = Math.max(0, parseFloat(val) || 0);
+      appState.dishes[index].qty = next;
+      saveState();
+      renderDishCards();
+      renderRecipeTable();
+      renderSummaryTab();
+      renderMasalaTab();
+    }
+
+    function renderKindPill(kind) {
+      if (kind === "GARAM_MASALA") {
+        return `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">GARAM_MASALA</span>`;
+      }
+      if (kind === "PISA") {
+        return `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-[#0f5132]">PISA</span>`;
+      }
+      return `<span class="ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600">RAW</span>`;
+    }
+
+    function renderRecipeTable() {
+      const tbody = document.getElementById("recipe-table-body");
+      const search = document.getElementById("filter-search").value.trim().toLowerCase();
+      const dishFilter = document.getElementById("filter-dish").value;
+      const kindFilter = document.getElementById("filter-kind").value;
+
+      const dishMap = {};
+      appState.dishes.forEach(d => {
+        dishMap[d.name.toLowerCase()] = d;
+      });
+
+      const filteredRows = appState.recipes.filter(row => {
+        const dishObj = dishMap[row.food.toLowerCase()];
+        if (!dishObj) return false;
+
+        if (dishFilter === "ALL") {
+          if ((Number(dishObj.qty) || 0) <= 0) return false;
+        } else {
+          if (row.food !== dishFilter) return false;
+        }
+
+        const rowKind = normalizeKind(row.kind, row.item);
+        if (kindFilter !== "ALL" && rowKind !== kindFilter) return false;
+
+        if (search) {
+          const matchItem = row.item.toLowerCase().includes(search);
+          const matchFood = row.food.toLowerCase().includes(search);
+          if (!matchItem && !matchFood) return false;
+        }
+        return true;
+      });
+
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-10 px-4 text-center text-slate-500 text-sm">
+              ${appState.dishes.length === 0
+                ? "No dishes added yet. Go to <strong>4. Add Dish & Master</strong> to add your dishes."
+                : "No active ingredients match your filter. Set a dish quantity above 0 to see required quantities."}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filteredRows.map(row => {
+        const dishObj = dishMap[row.food.toLowerCase()];
+        const mult = getDishMultiplier(dishObj);
+        const totalQty = (Number(row.qty) || 0) * mult;
+        const rowKind = normalizeKind(row.kind, row.item);
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-2.5 px-4 font-semibold text-slate-900">
+              <span>${escapeHtml(row.item)}</span>
+              ${renderKindPill(rowKind)}
+            </td>
+            <td class="py-2.5 px-4 text-slate-700 text-xs sm:text-sm">${escapeHtml(dishObj.label || row.food)}</td>
+            <td class="py-2.5 px-4 text-xs font-semibold text-slate-600">${escapeHtml(row.unit)}</td>
+            <td class="py-2.5 px-4 text-right font-medium text-slate-600">
+              <span class="inline-flex items-center justify-end gap-1.5 bg-slate-100 border border-[#e2e8f0] rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700" title="Base recipe quantity is strictly locked">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                ${row.qty} ${escapeHtml(row.unit)}
+              </span>
+            </td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132] bg-emerald-50/40">
+              ${formatQuantity(totalQty, row.unit)}
+            </td>
+            <td class="py-2.5 px-3 text-center no-print">
+              <button onclick="deleteRecipeRow(${row.id})" class="text-slate-400 hover:text-rose-600 p-1 rounded-lg transition cursor-pointer" title="Remove ingredient row">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function deleteRecipeRow(rowId) {
+      openConfirm("Remove Row", "Remove this ingredient line from the dish recipe?", () => {
+        appState.recipes = appState.recipes.filter(r => r.id !== rowId);
+        saveState();
+        renderAll();
+        showToast("Ingredient row removed.", "info");
+      });
+    }
+
+    // =========================================================================
+    // 5. CONSOLIDATED LIST TAB (PISI HUI VS BAAKI SAAMAN / RAW)
+    // =========================================================================
+    function getConsolidatedGroups() {
+      const dishMap = {};
+      appState.dishes.forEach(d => {
+        dishMap[d.name.toLowerCase()] = d;
+      });
+
+      const pisiMap = new Map();
+      const rawMap = new Map();
+
+      appState.recipes.forEach(row => {
+        const dishObj = dishMap[row.food.toLowerCase()];
+        if (!dishObj) return;
+        const mult = getDishMultiplier(dishObj);
+        if (mult <= 0) return;
+
+        const totalQty = (Number(row.qty) || 0) * mult;
+        if (totalQty <= 0) return;
+
+        const rowKind = normalizeKind(row.kind, row.item);
+        const targetMap = (rowKind === "PISA" || rowKind === "GARAM_MASALA") ? pisiMap : rawMap;
+        const key = `${row.item.toLowerCase()}__${row.unit.toLowerCase()}`;
+
+        if (!targetMap.has(key)) {
+          targetMap.set(key, {
+            item: row.item,
+            unit: row.unit,
+            totalQty: 0,
+            dishes: new Set()
+          });
+        }
+        const entry = targetMap.get(key);
+        entry.totalQty += totalQty;
+        entry.dishes.add(dishObj.label || dishObj.name);
+      });
+
+      const pisiList = [...pisiMap.values()].sort((a, b) => a.item.localeCompare(b.item));
+      const rawList = [...rawMap.values()].sort((a, b) => a.item.localeCompare(b.item));
+      return { pisiList, rawList };
+    }
+
+    function renderSummaryTab() {
+      const { pisiList, rawList } = getConsolidatedGroups();
+      const filter = document.getElementById("summary-kind-filter").value;
+
+      const pisiCard = document.getElementById("pisi-summary-card");
+      const rawCard = document.getElementById("raw-summary-card");
+      const container = document.getElementById("summary-cards-container");
+
+      if (filter === "PISI") {
+        pisiCard.classList.remove("hidden");
+        rawCard.classList.add("hidden");
+        container.className = "grid grid-cols-1 gap-6";
+      } else if (filter === "RAW") {
+        pisiCard.classList.add("hidden");
+        rawCard.classList.remove("hidden");
+        container.className = "grid grid-cols-1 gap-6";
+      } else {
+        pisiCard.classList.remove("hidden");
+        rawCard.classList.remove("hidden");
+        container.className = "grid grid-cols-1 lg:grid-cols-2 gap-6";
+      }
+
+      document.getElementById("pisi-items-count").textContent = `${pisiList.length} Items`;
+      document.getElementById("raw-items-count").textContent = `${rawList.length} Items`;
+
+      const pisiTbody = document.getElementById("pisi-summary-tbody");
+      pisiTbody.innerHTML = pisiList.length === 0
+        ? `<tr><td colspan="4" class="py-8 px-4 text-center text-slate-400 text-xs">No active Pisi Hui / Garam Masala items. Set dish quantities above 0.</td></tr>`
+        : pisiList.map((entry, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 text-slate-400 font-medium text-xs">${i + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(entry.item)}</td>
+            <td class="py-2.5 px-4 text-xs text-slate-500">${escapeHtml([...entry.dishes].join(", "))}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132]">${formatQuantity(entry.totalQty, entry.unit)}</td>
+          </tr>
+        `).join("");
+
+      const rawTbody = document.getElementById("raw-summary-tbody");
+      rawTbody.innerHTML = rawList.length === 0
+        ? `<tr><td colspan="4" class="py-8 px-4 text-center text-slate-400 text-xs">No active Raw / Baaki Saaman items. Set dish quantities above 0.</td></tr>`
+        : rawList.map((entry, i) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 text-slate-400 font-medium text-xs">${i + 1}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(entry.item)}</td>
+            <td class="py-2.5 px-4 text-xs text-slate-500">${escapeHtml([...entry.dishes].join(", "))}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-slate-900">${formatQuantity(entry.totalQty, entry.unit)}</td>
+          </tr>
+        `).join("");
+    }
+
+    function copyWhatsAppSummary() {
+      const { pisiList, rawList } = getConsolidatedGroups();
+      if (pisiList.length === 0 && rawList.length === 0) {
+        showToast("No active items to copy. Add a dish and set quantity > 0.", "error");
+        return;
+      }
+      const lines = ["*Langar Food Estimator — Consolidated List*", ""];
+      if (pisiList.length > 0) {
+        lines.push("*1. PISI HUI / PISWANE WALI CHEEZEIN:*");
+        pisiList.forEach((p, idx) => {
+          lines.push(`${idx + 1}. ${p.item}: *${formatPlainQuantity(p.totalQty, p.unit)}*`);
+        });
+        lines.push("");
+      }
+      if (rawList.length > 0) {
+        lines.push("*2. BAAKI SAAMAN / RAW ITEMS:*");
+        rawList.forEach((r, idx) => {
+          lines.push(`${idx + 1}. ${r.item}: *${formatPlainQuantity(r.totalQty, r.unit)}*`);
+        });
+      }
+      copyTextToClipboard(lines.join("\n"), "WhatsApp ration & spice list copied!");
+    }
+
+    // =========================================================================
+    // 6. GARAM MASALA BLENDER TAB (LOCKED CALCULATOR-LINKED BREAKDOWN)
+    // =========================================================================
+    function renderMasalaTab() {
+      const container = document.getElementById("dish-wise-masala-tables");
+      const pisaTbody = document.getElementById("pisa-blender-consolidated-tbody");
+      const activeDishesBadge = document.getElementById("masala-active-dishes-badge");
+      const pisaCountBadge = document.getElementById("pisa-blender-count-badge");
+
+      const activeDishes = appState.dishes.filter(d => (Number(d.qty) || 0) > 0);
+      activeDishesBadge.textContent = `${activeDishes.length} ${activeDishes.length === 1 ? "Dish" : "Dishes"}`;
+
+      const consolidatedPisaMap = new Map();
+      const dishCardsHtml = [];
+
+      activeDishes.forEach(dish => {
+        const mult = getDishMultiplier(dish);
+        const dishRecipes = appState.recipes.filter(r => r.food.toLowerCase() === dish.name.toLowerCase());
+        const gmItems = [];
+        const pisaItems = [];
+
+        dishRecipes.forEach(r => {
+          const kind = normalizeKind(r.kind, r.item);
+          const reqQty = (Number(r.qty) || 0) * mult;
+          if (reqQty <= 0) return;
+
+          if (kind === "GARAM_MASALA") {
+            gmItems.push({ ...r, reqQty });
+          } else if (kind === "PISA") {
+            pisaItems.push({ ...r, reqQty });
+            const key = `${r.item.toLowerCase()}__${r.unit.toLowerCase()}`;
+            if (!consolidatedPisaMap.has(key)) {
+              consolidatedPisaMap.set(key, {
+                item: r.item,
+                unit: r.unit,
+                totalQty: 0,
+                dishes: new Set()
+              });
+            }
+            const entry = consolidatedPisaMap.get(key);
+            entry.totalQty += reqQty;
+            entry.dishes.add(dish.label || dish.name);
+          }
+        });
+
+        if (gmItems.length === 0 && pisaItems.length === 0) return;
+
+        const qtyBadge = `${dish.qty} ${dish.unitLabel || dish.mode || "Batch"}`;
+        dishCardsHtml.push(`
+          <div class="bg-white rounded-2xl shadow-xs border border-[#e2e8f0] overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-sm">${escapeHtml(dish.label || dish.name)}</h4>
+                <p class="text-[11px] text-slate-300">Calculator Quantity: <strong>${escapeHtml(qtyBadge)}</strong></p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">
+                ${gmItems.length} Garam Masala • ${pisaItems.length} Pisa
+              </span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 text-xs font-bold uppercase border-b border-[#e2e8f0]">
+                    <th class="py-2 px-4">Spice / Masala Item</th>
+                    <th class="py-2 px-3">Category</th>
+                    <th class="py-2 px-4 text-right bg-emerald-50/70 text-[#0f5132]">Required Qty</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                  ${gmItems.map(g => `
+                    <tr class="hover:bg-amber-50/40">
+                      <td class="py-2 px-4 font-semibold text-slate-900">${escapeHtml(g.item)}</td>
+                      <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900">GARAM MASALA</span></td>
+                      <td class="py-2 px-4 text-right font-bold text-[#0f5132]">${formatQuantity(g.reqQty, g.unit)}</td>
+                    </tr>
+                  `).join("")}
+                  ${pisaItems.map(p => `
+                    <tr class="hover:bg-emerald-50/40">
+                      <td class="py-2 px-4 font-semibold text-slate-900">${escapeHtml(p.item)}</td>
+                      <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-[#0f5132]">PISA HUA</span></td>
+                      <td class="py-2 px-4 text-right font-bold text-slate-900">${formatQuantity(p.reqQty, p.unit)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `);
+      });
+
+      container.innerHTML = dishCardsHtml.length === 0
+        ? `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs sm:text-sm text-slate-500">
+            No active dishes with Garam Masala or Pisa items. Add dishes and set quantities &gt; 0 on the <strong>Estimate Calculator</strong> tab.
+          </div>`
+        : dishCardsHtml.join("");
+
+      const pisaConsolidatedList = [...consolidatedPisaMap.values()].sort((a, b) => a.item.localeCompare(b.item));
+      pisaCountBadge.textContent = `${pisaConsolidatedList.length} Items`;
+
+      pisaTbody.innerHTML = pisaConsolidatedList.length === 0
+        ? `<tr><td colspan="3" class="py-8 px-4 text-center text-slate-400 text-xs">No active Pisa Hua items across selected dishes.</td></tr>`
+        : pisaConsolidatedList.map(entry => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${escapeHtml(entry.item)}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${escapeHtml([...entry.dishes].join(", "))}</td>
+            <td class="py-2.5 px-4 text-right font-bold text-[#0f5132]">${formatQuantity(entry.totalQty, entry.unit)}</td>
+          </tr>
+        `).join("");
+    }
+
+    // =========================================================================
+    // 7. ADD / EDIT / DELETE DISH & MASTER TAB
+    // =========================================================================
+    function applyBatchModePreset() {
+      const mode = document.getElementById("new-dish-mode").value;
+      const customBox = document.getElementById("new-dish-custom-box");
+      const divisorInput = document.getElementById("new-dish-divisor");
+      const unitInput = document.getElementById("new-dish-unit");
+
+      if (mode === "Custom") {
+        customBox.classList.remove("hidden");
+        customBox.classList.add("grid");
+        if (!divisorInput.value || Number(divisorInput.value) <= 1) {
+          divisorInput.value = 900;
+        }
+      } else {
+        customBox.classList.add("hidden");
+        customBox.classList.remove("grid");
+        divisorInput.value = 1;
+        unitInput.value = mode;
+      }
+    }
+
+    function addNewIngredientRow(prefill = null) {
+      const container = document.getElementById("new-dish-ingredients-container");
+      const rowDiv = document.createElement("div");
+      rowDiv.className = "grid grid-cols-12 gap-2 items-center bg-slate-50 p-2 rounded-xl border border-[#e2e8f0] new-ing-row";
+
+      const itemVal = prefill ? escapeHtml(prefill.item) : "";
+      const kindVal = prefill ? normalizeKind(prefill.kind, prefill.item) : "RAW";
+      const qtyVal = prefill && prefill.qty !== undefined ? prefill.qty : "";
+      const unitVal = prefill ? prefill.unit : (appState.masterUnits[0] || "Kg");
+
+      const unitsList = appState.masterUnits.includes(unitVal)
+        ? appState.masterUnits
+        : [unitVal, ...appState.masterUnits];
+
+      rowDiv.innerHTML = `
+        <div class="col-span-4">
+          <input list="master-items-datalist" value="${itemVal}" placeholder="Item name..." class="ing-item w-full rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-xs" />
+        </div>
+        <div class="col-span-3">
+          <select class="ing-kind w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs font-semibold">
+            <option value="RAW" ${kindVal === "RAW" ? "selected" : ""}>RAW</option>
+            <option value="PISA" ${kindVal === "PISA" ? "selected" : ""}>PISA</option>
+            <option value="GARAM_MASALA" ${kindVal === "GARAM_MASALA" ? "selected" : ""}>GARAM_MASALA</option>
+          </select>
+        </div>
+        <div class="col-span-2">
+          <input type="number" step="0.001" value="${qtyVal}" placeholder="Qty" class="ing-qty w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs text-right" />
+        </div>
+        <div class="col-span-2">
+          <select class="ing-unit w-full rounded-lg border border-[#e2e8f0] bg-white px-2 py-1.5 text-xs">
+            ${unitsList.map(u => `<option value="${escapeHtml(u)}" ${u === unitVal ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="col-span-1 text-center">
+          <button type="button" onclick="this.closest('.new-ing-row').remove()" class="text-rose-600 hover:text-rose-800 font-bold text-sm cursor-pointer">×</button>
+        </div>
+      `;
+      container.appendChild(rowDiv);
+    }
+
+    function editDish(dishId) {
+      const dish = appState.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+
+      document.getElementById("editing-dish-id").value = dish.id;
+      document.getElementById("dish-form-title").textContent = `Edit Dish: ${dish.label || dish.name}`;
+      document.getElementById("editing-dish-badge").classList.remove("hidden");
+      document.getElementById("cancel-edit-dish-btn").classList.remove("hidden");
+      document.getElementById("cancel-edit-dish-btn-bottom").classList.remove("hidden");
+      document.getElementById("save-dish-submit-btn").textContent = "Update Dish Recipe";
+
+      document.getElementById("new-dish-name").value = dish.name;
+      const mode = dish.mode || ((Number(dish.batchDenom) || 1) > 1 ? "Custom" : (dish.unitLabel === "Patila" ? "Patila" : "Deg"));
+      document.getElementById("new-dish-mode").value = mode;
+      applyBatchModePreset();
+
+      document.getElementById("new-dish-yield").value = dish.yieldPerUnit || "";
+      if (mode === "Custom") {
+        document.getElementById("new-dish-unit").value = dish.unitLabel || "Batch";
+        document.getElementById("new-dish-divisor").value = dish.batchDenom || 1;
+      }
+
+      const container = document.getElementById("new-dish-ingredients-container");
+      container.innerHTML = "";
+      const dishRecipes = appState.recipes.filter(r => r.food.toLowerCase() === dish.name.toLowerCase());
+      if (dishRecipes.length > 0) {
+        dishRecipes.forEach(r => addNewIngredientRow(r));
+      } else {
+        addNewIngredientRow();
+      }
+
+      document.getElementById("dish-editor-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      showToast(`Editing "${dish.name}". Update details and click "Update Dish Recipe".`, "info");
+    }
+
+    function cancelEditDish() {
+      document.getElementById("editing-dish-id").value = "";
+      document.getElementById("dish-form-title").textContent = "Add New Dish Recipe";
+      document.getElementById("editing-dish-badge").classList.add("hidden");
+      document.getElementById("cancel-edit-dish-btn").classList.add("hidden");
+      document.getElementById("cancel-edit-dish-btn-bottom").classList.add("hidden");
+      document.getElementById("save-dish-submit-btn").textContent = "Save Dish to Calculator";
+
+      document.getElementById("new-dish-name").value = "";
+      document.getElementById("new-dish-mode").value = "Deg";
+      document.getElementById("new-dish-yield").value = "";
+      document.getElementById("new-dish-unit").value = "Rotis";
+      document.getElementById("new-dish-divisor").value = "900";
+      applyBatchModePreset();
+
+      const container = document.getElementById("new-dish-ingredients-container");
+      container.innerHTML = "";
+      addNewIngredientRow();
+      addNewIngredientRow();
+      addNewIngredientRow();
+    }
+
+    function deleteDish(dishId) {
+      const dish = appState.dishes.find(d => d.id === dishId);
+      if (!dish) return;
+
+      openConfirm(
+        "Delete Dish",
+        `Are you sure you want to delete "${dish.label || dish.name}" and all of its recipe ingredients?`,
+        () => {
+          appState.dishes = appState.dishes.filter(d => d.id !== dishId);
+          appState.recipes = appState.recipes.filter(r => r.food.toLowerCase() !== dish.name.toLowerCase());
+          if (document.getElementById("editing-dish-id").value === dishId) {
+            cancelEditDish();
+          }
+          saveState();
+          renderAll();
+          showToast(`Deleted "${dish.label || dish.name}".`, "info");
+        }
+      );
+    }
+
+    function renderSavedDishesList() {
+      const container = document.getElementById("saved-dishes-list-container");
+      const badge = document.getElementById("saved-dishes-count-badge");
+      badge.textContent = `${appState.dishes.length} ${appState.dishes.length === 1 ? "Dish" : "Dishes"}`;
+
+      if (appState.dishes.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-xs sm:text-sm text-slate-400">
+            No saved dishes yet. Use the form above to add your first dish.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.dishes.map(dish => {
+        const ingCount = appState.recipes.filter(r => r.food.toLowerCase() === dish.name.toLowerCase()).length;
+        const denom = Number(dish.batchDenom) || 1;
+        const modeLabel = dish.mode || (denom > 1 ? "Custom" : (dish.unitLabel || "Deg"));
+        const details = [
+          `Mode: ${modeLabel}`,
+          denom > 1 ? `Divisor: ${denom} ${dish.unitLabel}` : null,
+          dish.yieldPerUnit ? `Servings/Batch: ${dish.yieldPerUnit}` : null,
+          `${ingCount} ${ingCount === 1 ? "Ingredient" : "Ingredients"}`
+        ].filter(Boolean).join(" • ");
+
+        return `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 transition">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${escapeHtml(dish.label || dish.name)}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(details)}</div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button type="button" onclick="editDish('${escapeHtml(dish.id)}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer">
+                Edit
+              </button>
+              <button type="button" onclick="deleteDish('${escapeHtml(dish.id)}')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition cursor-pointer">
+                Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveNewDish() {
+      const name = document.getElementById("new-dish-name").value.trim();
+      if (!name) {
+        showToast("Please enter a Dish Name.", "error");
+        return;
+      }
+
+      const editingId = document.getElementById("editing-dish-id").value;
+      const editingIndex = editingId ? appState.dishes.findIndex(d => d.id === editingId) : -1;
+      const duplicateIndex = appState.dishes.findIndex(
+        (d, idx) => idx !== editingIndex && d.name.toLowerCase() === name.toLowerCase()
+      );
+
+      if (duplicateIndex !== -1) {
+        showToast(`A dish named "${name}" already exists. Click Edit on that dish to modify it.`, "error");
+        return;
+      }
+
+      const mode = document.getElementById("new-dish-mode").value;
+      const isCustom = mode === "Custom";
+      const batchDenom = isCustom ? Math.max(1, parseFloat(document.getElementById("new-dish-divisor").value) || 1) : 1;
+      const unitLabel = isCustom ? (document.getElementById("new-dish-unit").value.trim() || "Batch") : mode;
+      const yieldVal = Math.max(0, parseFloat(document.getElementById("new-dish-yield").value) || 0) || null;
+
+      const rows = document.querySelectorAll("#new-dish-ingredients-container .new-ing-row");
+      const newRecipeRows = [];
+
+      rows.forEach(r => {
+        const item = r.querySelector(".ing-item").value.trim();
+        const kind = normalizeKind(r.querySelector(".ing-kind").value, item);
+        const qty = parseFloat(r.querySelector(".ing-qty").value) || 0;
+        const unit = r.querySelector(".ing-unit").value;
+
+        if (item && qty > 0) {
+          newRecipeRows.push({
+            id: Date.now() + Math.floor(Math.random() * 100000),
+            item,
+            food: name,
+            unit,
+            qty,
+            batchDenom,
+            kind
+          });
+          if (!appState.masterItems.some(m => m.toLowerCase() === item.toLowerCase())) {
+            appState.masterItems.push(item);
+            appState.masterItems.sort((a, b) => a.localeCompare(b));
+          }
+        }
+      });
+
+      if (newRecipeRows.length === 0) {
+        showToast("Add at least 1 ingredient with quantity > 0.", "error");
+        return;
+      }
+
+      const noteText = isCustom
+        ? `Custom Batch / ${batchDenom} ${unitLabel}${yieldVal ? ` (${yieldVal} servings)` : ""}`
+        : `${mode}${yieldVal ? ` (~${yieldVal} servings)` : ""}`;
+
+      if (editingIndex !== -1) {
+        const oldDish = appState.dishes[editingIndex];
+        appState.recipes = appState.recipes.filter(r => r.food.toLowerCase() !== oldDish.name.toLowerCase());
+        appState.dishes[editingIndex] = {
+          ...oldDish,
+          name,
+          label: name,
+          mode,
+          batchDenom,
+          yieldPerUnit: yieldVal,
+          unitLabel,
+          note: noteText
+        };
+      } else {
+        const startQty = isCustom ? batchDenom : 1;
+        appState.dishes.push({
+          id: "dish_" + Date.now(),
+          name,
+          label: name,
+          mode,
+          qty: startQty,
+          defaultQty: startQty,
+          batchDenom,
+          yieldPerUnit: yieldVal,
+          unitLabel,
+          note: noteText
+        });
+      }
+
+      appState.recipes.push(...newRecipeRows);
+      saveState();
+      cancelEditDish();
+      renderAll();
+
+      if (editingIndex !== -1) {
+        showToast(`Dish "${name}" updated!`, "success");
+      } else {
+        switchTab("calculator");
+        showToast(`Dish "${name}" added to calculator!`, "success");
+      }
+    }
+
+    function appendIngredientToDish() {
+      const dishName = document.getElementById("append-dish-select").value;
+      const item = document.getElementById("append-item-input").value.trim();
+      const kind = normalizeKind(document.getElementById("append-kind-select").value, item);
+      const unit = document.getElementById("append-unit-select").value;
+      const qty = parseFloat(document.getElementById("append-qty-input").value) || 0;
+
+      if (!dishName || !item || qty <= 0) {
+        showToast("Select a dish, enter item name, and enter a valid quantity.", "error");
+        return;
+      }
+
+      const dishObj = appState.dishes.find(d => d.name === dishName);
+      const batchDenom = dishObj ? (Number(dishObj.batchDenom) || 1) : 1;
+
+      appState.recipes.push({
+        id: Date.now() + Math.floor(Math.random() * 100000),
+        item,
+        food: dishName,
+        unit,
+        qty,
+        batchDenom,
+        kind
+      });
+
+      if (!appState.masterItems.some(m => m.toLowerCase() === item.toLowerCase())) {
+        appState.masterItems.push(item);
+        appState.masterItems.sort((a, b) => a.localeCompare(b));
+      }
+
+      document.getElementById("append-item-input").value = "";
+      document.getElementById("append-qty-input").value = "";
+      saveState();
+      renderAll();
+      showToast(`Added ${item} (${kind}) to ${dishName}.`, "success");
+    }
+
+    function renameItemSpelling() {
+      const oldName = document.getElementById("rename-old-item-select").value;
+      const newName = document.getElementById("rename-new-item-input").value.trim();
+
+      if (!oldName || !newName) {
+        showToast("Select an existing item and enter the corrected spelling.", "error");
+        return;
+      }
+      if (oldName === newName) {
+        showToast("Old and new item names are identical.", "info");
+        return;
+      }
+
+      // Update all recipe rows matching oldName
+      appState.recipes.forEach(r => {
+        if (r.item === oldName) {
+          r.item = newName;
+        }
+      });
+
+      // Update Master items list cleanly without duplicates
+      const updatedMaster = appState.masterItems
+        .map(m => (m === oldName ? newName : m))
+        .filter((val, idx, arr) => arr.indexOf(val) === idx)
+        .sort((a, b) => a.localeCompare(b));
+      if (!updatedMaster.includes(newName)) {
+        updatedMaster.push(newName);
+        updatedMaster.sort((a, b) => a.localeCompare(b));
+      }
+      appState.masterItems = updatedMaster;
+
+      document.getElementById("rename-new-item-input").value = "";
+      saveState();
+      renderAll();
+      showToast(`Updated spelling "${oldName}" → "${newName}" everywhere!`, "success");
+    }
+
+    function addMasterItem() {
+      const item = document.getElementById("master-new-item").value.trim();
+      const kind = document.getElementById("master-new-kind").value;
+      if (!item) {
+        showToast("Enter a master item name.", "error");
+        return;
+      }
+      if (kind === "GARAM_MASALA") {
+        DEFAULT_GARAM_MASALA_ITEMS.add(item);
+      } else if (kind === "PISA") {
+        DEFAULT_PISA_ITEMS.add(item);
+      }
+      if (!appState.masterItems.some(m => m.toLowerCase() === item.toLowerCase())) {
+        appState.masterItems.push(item);
+        appState.masterItems.sort((a, b) => a.localeCompare(b));
+      }
+      document.getElementById("master-new-item").value = "";
+      saveState();
+      renderAll();
+      showToast(`Added "${item}" (${kind}) to Master list.`, "success");
+    }
+
+    function addMasterUnit() {
+      const unit = document.getElementById("master-new-unit").value.trim();
+      if (!unit) return;
+      if (!appState.masterUnits.includes(unit)) {
+        appState.masterUnits.push(unit);
+      }
+      document.getElementById("master-new-unit").value = "";
+      saveState();
+      populateDropdowns();
+      renderMasterSection();
+      showToast(`Added unit "${unit}".`, "success");
+    }
+
+    function renderMasterSection() {
+      document.getElementById("master-units-count").textContent = appState.masterUnits.length;
+      document.getElementById("master-units-list").innerHTML = appState.masterUnits
+        .map(u => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-[#e2e8f0] text-xs font-medium text-slate-700">${escapeHtml(u)}</span>`)
+        .join("");
+
+      const q = document.getElementById("master-search-box").value.trim().toLowerCase();
+      const list = appState.masterItems.filter(i => i.toLowerCase().includes(q));
+      document.getElementById("master-total-count").textContent = appState.masterItems.length;
+
+      document.getElementById("master-items-preview").innerHTML = list.map(item => {
+        const kind = classifyThreeWayKind(item);
+        return `
+          <div class="px-3 py-1.5 flex justify-between items-center hover:bg-slate-50 gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-medium text-slate-800 truncate">${escapeHtml(item)}</span>
+              ${renderKindPill(kind)}
+            </div>
+            <button type="button" onclick="deleteMasterItem('${escapeHtml(item).replace(/'/g, "\\'")}')" class="text-slate-400 hover:text-rose-600 text-xs font-bold px-1.5 py-0.5 rounded cursor-pointer" title="Delete from Master">×</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteMasterItem(itemName) {
+      openConfirm("Delete Master Item", `Remove "${itemName}" from the Master Items list?`, () => {
+        appState.masterItems = appState.masterItems.filter(m => m !== itemName);
+        saveState();
+        populateDropdowns();
+        renderMasterSection();
+        showToast(`Removed "${itemName}" from Master list.`, "info");
+      });
+    }
+
+    // =========================================================================
+    // 8. SHARING, EXPORT, TABS & HELPERS
+    // =========================================================================
+    function resetAllToZero() {
+      appState.dishes.forEach(d => {
+        d.qty = 0;
+      });
+      saveState();
+      renderAll();
+      showToast("All dish quantities reset to 0.", "info");
+    }
+
+    function shareEstimateLink() {
+      const quantitiesMap = {};
+      appState.dishes.forEach(d => {
+        quantitiesMap[d.name] = Number(d.qty) || 0;
+      });
+
+      const payload = {
+        q: quantitiesMap,
+        customDishes: appState.dishes,
+        customRecipes: appState.recipes
+      };
+
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      const shareUrl = `${window.location.origin}${window.location.pathname}?est=${encoded}`;
+
+      try {
+        window.history.replaceState(null, "", `?est=${encoded}`);
+      } catch (e) {
+        // Ignore history restrictions in sandboxed previews
+      }
+      copyTextToClipboard(shareUrl, "Shareable link copied! Anyone opening it gets this exact estimate.");
+    }
+
+    function exportCSV() {
+      const { pisiList, rawList } = getConsolidatedGroups();
+      const rows = [
+        ["Langar Food Estimator — Consolidated Estimate"],
+        ["Section", "Item Name", "Total Quantity", "Unit", "Used In Dishes"]
+      ];
+
+      pisiList.forEach(p => {
+        rows.push(["PISI HUI / PISWANE WALI", p.item, Math.round(p.totalQty * 1000) / 1000, p.unit, [...p.dishes].join(" | ")]);
+      });
+      rawList.forEach(r => {
+        rows.push(["BAAKI SAAMAN / RAW", r.item, Math.round(r.totalQty * 1000) / 1000, r.unit, [...r.dishes].join(" | ")]);
+      });
+
+      const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Langar_Estimate_${new Date().toISOString().split("T")[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV downloaded!", "success");
+    }
+
+    function switchTab(tabName) {
+      const tabs = ["calculator", "summary", "masala", "manage"];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          btn.classList.add("border-amber-400", "text-amber-300", "bg-emerald-950/40");
+          btn.classList.remove("border-transparent", "text-emerald-100");
+        } else {
+          btn.classList.remove("border-amber-400", "text-amber-300", "bg-emerald-950/40");
+          btn.classList.add("border-transparent", "text-emerald-100");
+        }
+      });
+    }
+
+    function updatePrintHeader() {
+      document.getElementById("print-date").textContent = new Date().toLocaleDateString();
+      const activeDishes = appState.dishes.filter(d => (Number(d.qty) || 0) > 0);
+      document.getElementById("print-active-dishes").textContent =
+        "Active Dishes: " + (activeDishes.map(d => `${d.label || d.name} (${d.qty})`).join(", ") || "None");
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg, "success");
+      } catch (err) {
+        showToast("Could not copy automatically.", "error");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bgMap = {
+        success: "bg-[#0f5132] text-white border-emerald-700",
+        error: "bg-rose-800 text-white border-rose-600",
+        info: "bg-slate-900 text-white border-slate-700"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all ${bgMap[type] || bgMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    let confirmCallback = null;
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById("confirm-title").textContent = title;
+      document.getElementById("confirm-message").textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    document.getElementById("confirm-cancel-btn").onclick = () => {
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      confirmCallback = null;
+    };
+
+    document.getElementById("confirm-ok-btn").onclick = () => {
+      const modal = document.getElementById("confirm-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (typeof confirmCallback === "function") confirmCallback();
+      confirmCallback = null;
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState();
+      addNewIngredientRow();
+      addNewIngredientRow();
+      addNewIngredientRow();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
